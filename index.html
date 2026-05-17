@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LernApp — Privatrecht & Mietrecht · F2A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#f5f3ee;--bg2:#eceae3;--card:#ffffff;--border:#ddd9d0;
+  --text:#1a1814;--text2:#6b6760;--text3:#9c9891;
+  --green:#2d6a4f;--green-bg:#d8f3dc;--red:#b5153b;--red-bg:#fde8ee;
+  --blue:#1d4e89;--blue-bg:#dbeafe;--amber:#92400e;--amber-bg:#fef3c7;
+  --purple:#5b21b6;--purple-bg:#ede9fe;--accent:#1d4e89;--accent-bg:#dbeafe;
+  --shadow:0 2px 12px rgba(0,0,0,0.07);--shadow-lg:0 8px 32px rgba(0,0,0,0.12);
+  --radius:12px;--radius-sm:8px;--sidebar-w:265px;
+  --transition:0.22s cubic-bezier(0.4,0,0.2,1);
+}
+[data-dark]{
+  --bg:#13121a;--bg2:#1c1b25;--card:#22212e;--border:#2e2d3d;
+  --text:#f0eeea;--text2:#c8c5d0;--text3:#8a8798;
+  --green-bg:#0d2e1a;--red-bg:#2a0d17;--blue-bg:#0d1f35;
+  --amber-bg:#2a1a00;--purple-bg:#1a0d35;--accent-bg:#0d1f35;
+  --shadow:0 2px 12px rgba(0,0,0,0.3);--shadow-lg:0 8px 32px rgba(0,0,0,0.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition)}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+input,select{font-family:inherit}
+a{color:inherit;text-decoration:none}
+#app{display:flex;min-height:100vh}
+#sidebar{width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform var(--transition)}
+#main-wrap{margin-left:var(--sidebar-w);flex:1;min-height:100vh;transition:margin var(--transition);display:flex;flex-direction:column}
+body.sidebar-collapsed #sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+body.sidebar-collapsed #main-wrap{margin-left:0}
+#sidebar-collapse-btn{position:absolute;right:-17px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--card);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:101;box-shadow:var(--shadow);transition:background var(--transition)}
+#sidebar-collapse-btn:hover{background:var(--bg2);box-shadow:var(--shadow-lg)}
+#sidebar-collapse-btn svg{width:15px;height:15px;stroke:var(--text2);transition:transform var(--transition)}
+body.sidebar-collapsed #sidebar-collapse-btn svg{transform:rotate(180deg)}
+.sidebar-logo{padding:20px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sidebar-logo-mark{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-logo-mark svg{width:18px;height:18px;fill:#fff}
+.sidebar-logo-text{font-family:'Lora',serif;font-size:1.05rem;font-weight:600;line-height:1.2}
+.sidebar-logo-sub{font-size:0.68rem;color:var(--text3);letter-spacing:0.05em;text-transform:uppercase}
+.sidebar-nav{flex:1;overflow-y:auto;padding:10px 0}
+.sidebar-section-label{font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);font-weight:600;padding:10px 18px 4px}
+.sidebar-item{display:flex;align-items:center;gap:9px;padding:8px 18px;font-size:0.84rem;color:var(--text2);cursor:pointer;transition:background var(--transition),color var(--transition);position:relative}
+.sidebar-item:hover,.sidebar-item.active{background:var(--bg);color:var(--text)}
+.sidebar-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--accent);border-radius:0 2px 2px 0}
+.sidebar-item-icon{width:16px;height:16px;stroke:currentColor;flex-shrink:0}
+.sidebar-footer{padding:14px;border-top:1px solid var(--border);display:flex;gap:8px}
+.sidebar-footer-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:var(--radius-sm);background:var(--bg);color:var(--text2);font-size:0.78rem;transition:background var(--transition)}
+.sidebar-footer-btn:hover{background:var(--bg2);color:var(--text)}
+.sidebar-footer-btn svg{width:14px;height:14px;stroke:currentColor}
+#topbar{background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:90}
+.topbar-toggle{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);background:var(--bg);color:var(--text2);transition:background var(--transition)}
+.topbar-toggle:hover{background:var(--bg2);color:var(--text)}
+.topbar-toggle svg{width:18px;height:18px;stroke:currentColor}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--text3)}
+.breadcrumb .sep{color:var(--text3)}
+.breadcrumb .current{color:var(--text);font-weight:500}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hub-back-topbar{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--radius-sm);background:var(--bg);border:1.5px solid var(--border);color:var(--text2);font-size:0.8rem;font-weight:500;transition:all var(--transition);white-space:nowrap}
+.hub-back-topbar:hover{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.hub-back-topbar svg{width:13px;height:13px;stroke:currentColor;flex-shrink:0}
+.dark-toggle{width:36px;height:36px;border-radius:var(--radius-sm);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text2);transition:background var(--transition)}
+.dark-toggle:hover{background:var(--bg2);color:var(--text)}
+.dark-toggle svg{width:17px;height:17px;stroke:currentColor}
+#content{flex:1;padding:32px 36px;max-width:1100px;margin:0 auto;width:100%}
+.page{display:none}
+.page.active{display:block;animation:fadeUp 0.3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.landing-hero{text-align:center;padding:48px 0 40px}
+.landing-eyebrow{display:inline-block;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);background:var(--accent-bg);padding:4px 14px;border-radius:99px;margin-bottom:16px;font-weight:600}
+.landing-title{font-family:'Lora',serif;font-size:clamp(2rem,4vw,3rem);font-weight:600;line-height:1.15;margin-bottom:12px}
+.landing-title em{font-style:italic;color:var(--accent)}
+.landing-subtitle{font-size:1rem;color:var(--text2);max-width:520px;margin:0 auto 36px;line-height:1.65}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:36px;overflow:hidden}
+.stat-item{padding:20px;text-align:center;border-right:1px solid var(--border)}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:'Lora',serif;font-size:1.8rem;font-weight:600;color:var(--accent)}
+.stat-label{font-size:0.72rem;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:0.06em}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:32px}
+.mode-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:24px 20px;cursor:pointer;transition:border-color var(--transition),box-shadow var(--transition),transform var(--transition);position:relative;overflow:hidden;text-align:left}
+.mode-card:hover{border-color:var(--accent);box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+.mode-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:1.3rem;background:var(--accent-bg)}
+.mode-label{font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:4px;color:var(--text3)}
+.mode-name{font-family:'Lora',serif;font-size:1.15rem;font-weight:600;margin-bottom:6px}
+.mode-desc{font-size:0.81rem;color:var(--text2);line-height:1.55}
+.mode-badge{position:absolute;top:14px;right:14px;font-size:0.65rem;font-weight:600;padding:3px 8px;border-radius:99px;letter-spacing:0.05em}
+.badge-new{background:var(--green-bg);color:var(--green)}
+.badge-hot{background:var(--red-bg);color:var(--red)}
+.section-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.section-title{font-family:'Lora',serif;font-size:1.6rem;font-weight:600}
+.section-title small{display:block;font-family:'DM Sans',sans-serif;font-size:0.78rem;color:var(--text3);font-weight:400;margin-top:2px}
+.section-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:0.82rem;font-weight:500;transition:all var(--transition);cursor:pointer;border:1.5px solid transparent}
+.btn-secondary{background:var(--bg);color:var(--text2);border-color:var(--border)}
+.btn-secondary:hover{background:var(--bg2);color:var(--text)}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-accent:hover{opacity:0.88}
+.btn svg{width:14px;height:14px;stroke:currentColor}
+.progress-bar-wrap{background:var(--bg2);border-radius:99px;height:5px;overflow:hidden;margin-bottom:6px}
+.progress-bar-fill{height:100%;background:var(--accent);border-radius:99px;transition:width 0.4s ease}
+.progress-label{font-size:0.72rem;color:var(--text3);display:flex;justify-content:space-between;margin-bottom:16px}
+.crash-slide-wrap{max-width:620px;margin:0 auto}
+.crash-slide{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:32px 28px;min-height:300px;display:flex;flex-direction:column;gap:16px;animation:fadeUp 0.25s ease}
+.crash-slide-eyebrow{font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.crash-slide-title{font-family:'Lora',serif;font-size:1.4rem;font-weight:600;line-height:1.3}
+.crash-slide-body{font-size:0.88rem;color:var(--text2);line-height:1.75;flex:1}
+.crash-slide-body ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.crash-slide-body ul li{display:flex;align-items:flex-start;gap:8px}
+.crash-slide-body ul li::before{content:'→';color:var(--accent);font-weight:700;flex-shrink:0;margin-top:1px}
+.crash-slide-body strong{color:var(--text)}
+.crash-nav{display:flex;align-items:center;justify-content:space-between;margin-top:20px;gap:12px}
+.crash-nav-counter{font-size:0.8rem;color:var(--text3);font-family:'DM Mono',monospace}
+.crash-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:4px}
+.crash-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background var(--transition),transform var(--transition);cursor:pointer}
+.crash-dot.active{background:var(--accent);transform:scale(1.3)}
+.crash-dot.done{background:var(--green)}
+.summary-grid{display:grid;gap:16px}
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.topic-card-header{padding:16px 20px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background var(--transition)}
+.topic-card-header:hover{background:var(--bg)}
+.topic-emoji{font-size:1.1rem;width:32px;text-align:center;flex-shrink:0}
+.topic-card-title{font-weight:600;font-size:0.95rem;flex:1}
+.topic-card-meta{font-size:0.72rem;color:var(--text3);flex-shrink:0}
+.topic-card-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--transition);cursor:pointer}
+.topic-card-check svg{width:12px;height:12px;stroke:transparent;transition:stroke var(--transition)}
+.topic-card.checked .topic-card-check{background:var(--accent);border-color:var(--accent)}
+.topic-card.checked .topic-card-check svg{stroke:#fff}
+.topic-card-chevron{width:16px;height:16px;stroke:var(--text3);transition:transform var(--transition);flex-shrink:0}
+.topic-card.open .topic-card-chevron{transform:rotate(180deg)}
+.topic-card-body{display:none;padding:0 20px 18px;border-top:1px solid var(--border)}
+.topic-card.open .topic-card-body{display:block;animation:fadeUp 0.2s ease}
+.topic-card-body p{font-size:0.88rem;color:var(--text2);line-height:1.7;margin-top:14px}
+.topic-card-body p+p{margin-top:8px}
+.info-box{border-radius:var(--radius-sm);padding:12px 14px;margin-top:12px;font-size:0.83rem;line-height:1.6}
+.info-box.green{background:var(--green-bg);border-left:3px solid var(--green);color:var(--green)}
+.info-box.red{background:var(--red-bg);border-left:3px solid var(--red);color:var(--red)}
+.info-box.blue{background:var(--blue-bg);border-left:3px solid var(--blue);color:var(--blue)}
+.info-box.amber{background:var(--amber-bg);border-left:3px solid var(--amber);color:var(--amber)}
+.info-box.purple{background:var(--purple-bg);border-left:3px solid var(--purple);color:var(--purple)}
+.info-box.accent{background:var(--accent-bg);border-left:3px solid var(--accent);color:var(--accent)}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{display:inline-block;font-size:0.72rem;font-weight:500;padding:3px 10px;border-radius:99px;background:var(--bg2);color:var(--text2)}
+.tag.green{background:var(--green-bg);color:var(--green)}.tag.red{background:var(--red-bg);color:var(--red)}.tag.blue{background:var(--blue-bg);color:var(--blue)}.tag.amber{background:var(--amber-bg);color:var(--amber)}.tag.purple{background:var(--purple-bg);color:var(--purple)}
+.example-block{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-top:12px;font-size:0.83rem;line-height:1.6;color:var(--text2)}
+.example-block strong{font-style:normal;color:var(--text);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mini-table{width:100%;border-collapse:collapse;font-size:0.82rem;margin-top:12px}
+.mini-table th{text-align:left;padding:8px 10px;background:var(--bg2);font-weight:600;font-size:0.75rem;color:var(--text2)}
+.mini-table td{padding:8px 10px;border-top:1px solid var(--border);color:var(--text2);line-height:1.5}
+.mini-table tr:last-child td{border-bottom:1px solid var(--border)}
+.art-badge{display:inline-block;font-size:0.65rem;font-weight:600;padding:1px 7px;border-radius:4px;background:var(--accent-bg);color:var(--accent);font-family:'DM Mono',monospace;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.flashcard-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;padding:12px 0}
+.flashcard-counter{font-size:0.8rem;color:var(--text3)}
+.flashcard{width:100%;max-width:520px;height:240px;perspective:1000px;cursor:pointer}
+.flashcard-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1)}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
+.flashcard-face{position:absolute;inset:0;border-radius:var(--radius);border:2px solid var(--border);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;backface-visibility:hidden;box-shadow:var(--shadow)}
+.flashcard-back{transform:rotateY(180deg);background:var(--accent-bg);border-color:var(--accent)}
+.fc-label{font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;font-weight:600}
+.flashcard-back .fc-label{color:var(--accent)}
+.fc-term{font-family:'Lora',serif;font-size:1.3rem;font-weight:600;text-align:center;line-height:1.3;color:var(--text)}
+.fc-def{font-size:0.84rem;color:var(--text2);text-align:center;line-height:1.65}
+.fc-hint{font-size:0.72rem;color:var(--text3);margin-top:10px}
+.confidence-row{display:flex;gap:8px;margin-top:4px}
+.conf-btn{padding:10px 24px;border-radius:var(--radius-sm);font-size:0.82rem;font-weight:600;border:1.5px solid;transition:all var(--transition)}
+.conf-btn.again{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.conf-btn.good{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.conf-btn:hover{filter:brightness(0.9);transform:translateY(-1px)}
+.fc-status-row{display:flex;gap:16px;font-size:0.75rem;color:var(--text3)}
+.fc-status-item{display:flex;align-items:center;gap:4px}
+.fc-status-dot{width:8px;height:8px;border-radius:50%}
+.dot-red{background:var(--red)}.dot-green{background:var(--green)}
+.fc-done-screen{text-align:center;padding:48px 32px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border)}
+.fc-done-screen h3{font-family:'Lora',serif;font-size:1.4rem;margin-bottom:8px}
+.fc-done-screen p{color:var(--text2);font-size:0.88rem;margin-bottom:20px}
+.matching-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.matching-col-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);font-weight:600;margin-bottom:8px}
+.match-item{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:0.83rem;cursor:grab;user-select:none;transition:all var(--transition);line-height:1.4;color:var(--text)}
+.match-item:active{cursor:grabbing}
+.match-item.dragging{opacity:0.4;border-style:dashed}
+.drop-zone{background:var(--bg2);border:1.5px dashed var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:0.83rem;color:var(--text3);min-height:48px;transition:all var(--transition);position:relative}
+.drop-zone.drag-over{border-color:var(--accent);background:var(--accent-bg)}
+.drop-zone.filled{background:var(--card);border-style:solid;border-color:var(--accent);color:var(--text)}
+.drop-zone .placed-label{font-size:0.68rem;color:var(--accent);font-weight:600;display:block;margin-bottom:2px}
+.drop-zone .remove-placement{position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:0.65rem;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;font-weight:700}
+.matching-actions{display:flex;gap:8px;margin-top:14px}
+.match-result{font-size:0.82rem;margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm)}
+
+/* KÜNDIGUNGSRECHNER */
+.krechner-wrap{max-width:560px}
+.krechner-seg{display:flex;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
+.krechner-seg button{flex:1;padding:10px 8px;font-size:0.81rem;font-family:'DM Sans',sans-serif;background:transparent;border:none;cursor:pointer;color:var(--text2);transition:background var(--transition),color var(--transition);border-right:1px solid var(--border)}
+.krechner-seg button:last-child{border-right:none}
+.krechner-seg button.active{background:var(--bg2);color:var(--text);font-weight:500}
+.krechner-row{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.krechner-row label{font-size:0.84rem;color:var(--text2);width:160px;flex-shrink:0}
+.krechner-row input[type=date],.krechner-row select{flex:1;min-width:140px;height:38px;font-size:0.88rem;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);outline:none;transition:border-color var(--transition)}
+.krechner-row input:focus,.krechner-row select:focus{border-color:var(--accent)}
+.krechner-result{border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:24px}
+.krechner-result-label{font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);font-weight:600;margin-bottom:8px}
+.krechner-date{font-family:'Lora',serif;font-size:2.2rem;font-weight:600;color:var(--accent);line-height:1;margin-bottom:6px}
+.krechner-sub{font-size:0.82rem;color:var(--text2)}
+.krechner-divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+.krechner-section-label{font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);font-weight:600;margin-bottom:12px}
+.krechner-ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.krechner-ref-item{padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg)}
+.krechner-ref-label{font-size:0.7rem;color:var(--text3);margin-bottom:4px}
+.krechner-ref-val{font-size:0.84rem;font-weight:600;color:var(--text)}
+.krechner-ref-art{font-size:0.68rem;color:var(--accent);font-family:'DM Mono',monospace;margin-top:2px}
+
+.quiz-diff-select{display:flex;gap:6px;flex-wrap:wrap}
+.diff-btn{padding:7px 16px;border-radius:99px;font-size:0.78rem;font-weight:600;border:1.5px solid var(--border);background:var(--bg);color:var(--text2);transition:all var(--transition)}
+.diff-btn.active-easy{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.diff-btn.active-medium{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+.diff-btn.active-hard{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 22px 16px}
+.quiz-q-number{font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);font-weight:600;margin-bottom:8px}
+.quiz-q-text{font-size:0.97rem;font-weight:500;line-height:1.55;color:var(--text);margin-bottom:16px}
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.quiz-option{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);cursor:pointer;transition:all var(--transition);font-size:0.86rem;line-height:1.45;text-align:left;color:var(--text)}
+.quiz-option:hover{border-color:var(--accent);background:var(--accent-bg)}
+.quiz-option.correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.quiz-option.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.quiz-option.reveal-correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.quiz-option.selected-exam{border-color:var(--accent);background:var(--accent-bg);color:var(--text)}
+.quiz-opt-letter{width:22px;height:22px;border-radius:50%;background:var(--bg2);font-size:0.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--border);color:var(--text2)}
+.quiz-option.correct .quiz-opt-letter,.quiz-option.reveal-correct .quiz-opt-letter{background:var(--green);color:#fff;border-color:var(--green)}
+.quiz-option.wrong .quiz-opt-letter{background:var(--red);color:#fff;border-color:var(--red)}
+.quiz-explain{font-size:0.8rem;color:var(--text2);margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-sm);display:none}
+.quiz-explain.visible{display:block}
+.quiz-result{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:32px;text-align:center}
+.quiz-score-ring{width:110px;height:110px;border-radius:50%;margin:0 auto 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:5px solid var(--border)}
+.quiz-score-ring.good{border-color:var(--green);background:var(--green-bg)}
+.quiz-score-ring.ok{border-color:#f59e0b;background:var(--amber-bg)}
+.quiz-score-ring.low{border-color:var(--red);background:var(--red-bg)}
+.quiz-score-num{font-family:'Lora',serif;font-size:2rem;font-weight:600;color:var(--text)}
+.quiz-score-label{font-size:0.7rem;color:var(--text3)}
+.quiz-result-grade{font-size:1.5rem;font-family:'Lora',serif;font-weight:600;margin:8px 0 4px;color:var(--text)}
+.quiz-result-sub{font-size:0.85rem;color:var(--text2);margin-bottom:20px}
+.history-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.history-item{display:flex;align-items:center;gap:10px;background:var(--bg);padding:10px 14px;border-radius:var(--radius-sm);font-size:0.8rem;color:var(--text2)}
+.history-score-pill{padding:3px 10px;border-radius:99px;font-weight:600;font-size:0.72rem}
+.history-score-pill.good{background:var(--green-bg);color:var(--green)}
+.history-score-pill.ok{background:var(--amber-bg);color:var(--amber)}
+.history-score-pill.low{background:var(--red-bg);color:var(--red)}
+.exam-setup{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;text-align:center}
+.exam-setup h2{font-family:'Lora',serif;font-size:1.4rem;margin-bottom:8px;color:var(--text)}
+.exam-setup p{font-size:0.85rem;color:var(--text2);margin-bottom:20px;line-height:1.6}
+.exam-meta{display:flex;justify-content:center;gap:24px;margin-bottom:24px;flex-wrap:wrap}
+.exam-meta-item{text-align:center}
+.exam-meta-val{font-size:1.4rem;font-family:'Lora',serif;font-weight:600;color:var(--text)}
+.exam-meta-label{font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em}
+.exam-timer{font-family:'DM Mono',monospace;font-size:2.5rem;font-weight:500;display:block;text-align:center;color:var(--accent)}
+.exam-timer.urgent{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.exam-correction-list{display:flex;flex-direction:column;gap:12px;margin-top:20px;text-align:left}
+.exam-correction-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.exam-correction-item.correct-item{border-color:var(--green)}
+.exam-correction-item.wrong-item{border-color:var(--red)}
+.correction-q-text{font-size:0.88rem;font-weight:600;color:var(--text);margin-bottom:8px}
+.correction-your{font-size:0.8rem;padding:6px 10px;border-radius:var(--radius-sm);margin-bottom:4px}
+.correction-your.was-correct{background:var(--green-bg);color:var(--green)}
+.correction-your.was-wrong{background:var(--red-bg);color:var(--red)}
+.correction-answer{font-size:0.8rem;color:var(--green);background:var(--green-bg);padding:6px 10px;border-radius:var(--radius-sm);margin-bottom:6px}
+.correction-explain{font-size:0.78rem;color:var(--text2);font-style:italic}
+.fitb-block{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:10px;font-size:0.88rem;line-height:2}
+.fitb-input{border:none;border-bottom:2px solid var(--border);background:transparent;font-family:inherit;font-size:0.88rem;padding:2px 6px;min-width:130px;color:var(--text);outline:none;transition:border-color var(--transition)}
+.fitb-input:focus{border-color:var(--accent)}
+.fitb-input.correct{border-color:var(--green);color:var(--green)}
+.fitb-input.wrong{border-color:var(--red);color:var(--red)}
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
+.glossary-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;transition:box-shadow var(--transition)}
+.glossary-card:hover{box-shadow:var(--shadow)}
+.glossary-term{font-weight:600;font-size:0.92rem;margin-bottom:4px;color:var(--text)}
+.glossary-def{font-size:0.81rem;color:var(--text2);line-height:1.55}
+.glossary-tag{display:inline-block;font-size:0.65rem;font-weight:600;padding:2px 7px;border-radius:99px;margin-top:6px;text-transform:uppercase;letter-spacing:0.05em}
+#btt{position:fixed;bottom:24px;right:24px;width:42px;height:42px;border-radius:50%;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity var(--transition);z-index:200}
+#btt.visible{opacity:1;pointer-events:all}
+#btt svg{width:18px;height:18px;stroke:currentColor}
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0}
+.empty-state{text-align:center;padding:32px;color:var(--text3);font-size:0.85rem}
+blockquote{border-left:3px solid var(--accent);padding:10px 16px;margin:12px 0;background:var(--accent-bg);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:0.85rem;color:var(--text2)}
+@media(max-width:768px){
+  #sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+  body.sidebar-mobile-open #sidebar{transform:translateX(0);box-shadow:var(--shadow-lg)}
+  #main-wrap{margin-left:0!important}
+  #content{padding:20px 16px}
+  .mode-grid{grid-template-columns:1fr 1fr}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .matching-grid{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  #sidebar-collapse-btn{display:none}
+  .krechner-ref-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){.mode-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<aside id="sidebar">
+  <button id="sidebar-collapse-btn" onclick="toggleSidebar()">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    <div>
+      <div class="sidebar-logo-text">Privatrecht</div>
+      <div class="sidebar-logo-sub">F2A · GWIR Prüfung</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Modi</div>
+    <div class="sidebar-item active" data-nav="landing" onclick="showPage('landing',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Startseite
+    </div>
+    <div class="sidebar-item" data-nav="crash" onclick="showPage('crash',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Crash Course
+    </div>
+    <div class="sidebar-item" data-nav="standard" onclick="showPage('standard',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Standard
+    </div>
+    <div class="sidebar-item" data-nav="full" onclick="showPage('full',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Vollständig
+    </div>
+    <div class="sidebar-section-label">Übungen</div>
+    <div class="sidebar-item" data-nav="flashcards" onclick="showPage('flashcards',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Karteikarten
+    </div>
+    <div class="sidebar-item" data-nav="matching" onclick="showPage('matching',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/></svg>Zuordnung
+    </div>
+    <div class="sidebar-item" data-nav="fitb" onclick="showPage('fitb',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="3" y1="8" x2="21" y2="8"/><line x1="3" y1="16" x2="12" y2="16"/></svg>Lückentext
+    </div>
+    <div class="sidebar-item" data-nav="krechner" onclick="showPage('krechner',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Kündigungsrechner
+    </div>
+    <div class="sidebar-item" data-nav="quiz" onclick="showPage('quiz',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Quiz
+    </div>
+    <div class="sidebar-item" data-nav="exam" onclick="showPage('exam',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Prüfungssimulation
+    </div>
+    <div class="sidebar-section-label">Referenz</div>
+    <div class="sidebar-item" data-nav="glossary" onclick="showPage('glossary',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Glossar
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="sidebar-footer-btn" onclick="toggleDark()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Dark Mode
+    </button>
+  </div>
+</aside>
+
+<div id="main-wrap">
+  <header id="topbar">
+    <button class="topbar-toggle" onclick="toggleSidebarMobile()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="breadcrumb">
+      <span style="color:var(--text2)">Privatrecht F2A</span><span class="sep">/</span>
+      <span class="current" id="breadcrumb-current">Startseite</span>
+    </div>
+    <div class="topbar-right">
+      <a href="https://geniiiiiiiiiiiiiiiiiiiiiiii.github.io/lernapp/" class="hub-back-topbar">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>LernHub</span>
+      </a>
+      <button class="dark-toggle" onclick="toggleDark()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="content">
+
+    <!-- LANDING -->
+    <section class="page active" id="page-landing">
+      <div class="landing-hero">
+        <div class="landing-eyebrow">GWIR — Privatrecht &amp; Mietrecht F2A</div>
+        <h1 class="landing-title">Obligationen, Verträge<br/>&amp; <em>Mietrecht</em></h1>
+        <p class="landing-subtitle">Entstehungsgründe von Obligationen, Haftungsarten, Mietrecht mit Pflichten, Kündigungsfristen und Schweizer Wohnungsmarkt — prüfungsbereit aufbereitet.</p>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-item"><div class="stat-num">8</div><div class="stat-label">Crash-Karten</div></div>
+        <div class="stat-item"><div class="stat-num">18</div><div class="stat-label">Karteikarten</div></div>
+        <div class="stat-item"><div class="stat-num">42</div><div class="stat-label">Quizfragen</div></div>
+        <div class="stat-item"><div class="stat-num">30</div><div class="stat-label">Fachbegriffe</div></div>
+      </div>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="showPage('crash',null)"><div class="mode-icon">⚡</div><div class="mode-label">Modus 1</div><div class="mode-name">Crash Course</div><div class="mode-desc">8 Karten, alle Schlüsselthemen. Ziel: Note ~4.0</div><span class="mode-badge badge-hot">Schnell</span></div>
+        <div class="mode-card" onclick="showPage('standard',null)"><div class="mode-icon">📄</div><div class="mode-label">Modus 2</div><div class="mode-name">Standard</div><div class="mode-desc">Strukturierter Überblick mit Tabellen. Ziel: ~5.0</div></div>
+        <div class="mode-card" onclick="showPage('full',null)"><div class="mode-icon">📚</div><div class="mode-label">Modus 3</div><div class="mode-name">Vollständig</div><div class="mode-desc">Alle Details, Artikel, Fallbeispiele. Ziel: 6.0</div><span class="mode-badge badge-new">Komplett</span></div>
+        <div class="mode-card" onclick="showPage('quiz',null)"><div class="mode-icon">❓</div><div class="mode-label">Modus 4</div><div class="mode-name">Quiz</div><div class="mode-desc">Rechtsfragen, drei Schwierigkeitsstufen.</div></div>
+        <div class="mode-card" onclick="showPage('exam',null)"><div class="mode-icon">🕐</div><div class="mode-label">Modus 5</div><div class="mode-name">Prüfungssimulation</div><div class="mode-desc">15 Aufgaben, Timer, Korrektur am Schluss.</div><span class="mode-badge badge-new">Neu</span></div>
+      </div>
+      <hr class="divider"/>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:0.8rem;color:var(--text3);">Direkt zu:</span>
+        <button class="btn btn-secondary" onclick="showPage('flashcards',null)">🃏 Karteikarten</button>
+        <button class="btn btn-secondary" onclick="showPage('matching',null)">🔗 Zuordnung</button>
+        <button class="btn btn-secondary" onclick="showPage('fitb',null)">✏️ Lückentext</button>
+        <button class="btn btn-secondary" onclick="showPage('krechner',null)">📅 Kündigungsrechner</button>
+        <button class="btn btn-secondary" onclick="showPage('glossary',null)">📖 Glossar</button>
+      </div>
+    </section>
+
+    <!-- CRASH COURSE -->
+    <section class="page" id="page-crash">
+      <div class="section-header"><div class="section-title">⚡ Crash Course<small>8 Karten — das Wichtigste für Note ~4.0</small></div></div>
+      <div class="crash-slide-wrap">
+        <div class="crash-dots" id="crash-dots"></div>
+        <div style="height:16px"></div>
+        <div id="crash-slide-container"></div>
+        <div class="crash-nav">
+          <button class="btn btn-secondary" id="crash-prev-btn" onclick="crashPrev()">← Zurück</button>
+          <span class="crash-nav-counter"><span id="crash-cur">1</span> / <span id="crash-total-slides">8</span></span>
+          <button class="btn btn-accent" id="crash-next-btn" onclick="crashNext()">Weiter →</button>
+        </div>
+        <div style="text-align:center;margin-top:16px">
+          <button class="btn btn-secondary" style="font-size:0.75rem" onclick="showPage('quiz',null)">Direkt zum Quiz →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STANDARD -->
+    <section class="page" id="page-standard">
+      <div class="section-header"><div class="section-title">📄 Standard Zusammenfassung<small>Überblick mit Tabellen — Ziel Note ~5.0</small></div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%" id="standard-prog"></div></div>
+      <div class="progress-label"><span>Abgehakte Themen</span><span id="standard-prog-txt">0 / 0</span></div>
+      <div class="summary-grid" id="standard-grid"></div>
+    </section>
+
+    <!-- FULL -->
+    <section class="page" id="page-full">
+      <div class="section-header"><div class="section-title">📚 Vollständige Zusammenfassung<small>Alles im Detail — Ziel Note 6.0</small></div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%" id="full-prog"></div></div>
+      <div class="progress-label"><span>Abgehakte Themen</span><span id="full-prog-txt">0 / 0</span></div>
+      <div class="summary-grid" id="full-grid"></div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section class="page" id="page-flashcards">
+      <div class="section-header">
+        <div class="section-title">🃏 Karteikarten<small>Kennst du den Begriff?</small></div>
+        <div class="section-actions"><button class="btn btn-secondary" onclick="initFlashcards()">↺ Neu mischen</button></div>
+      </div>
+      <div id="fc-main-wrap">
+        <div class="flashcard-wrap">
+          <div class="fc-status-row">
+            <span class="fc-status-item"><span class="fc-status-dot dot-green"></span><span id="fc-count-good">0</span> gelernt</span>
+            <span class="fc-status-item"><span class="fc-status-dot dot-red"></span><span id="fc-remaining">0</span> verbleibend</span>
+          </div>
+          <div class="flashcard-counter"><span id="fc-current">1</span> / <span id="fc-total">0</span></div>
+          <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <div class="flashcard-inner">
+              <div class="flashcard-face fc-front"><div class="fc-label">Begriff</div><div class="fc-term" id="fc-term">–</div><div class="fc-hint">Klicken zum Umdrehen</div></div>
+              <div class="flashcard-face flashcard-back"><div class="fc-label">Erklärung</div><div class="fc-def" id="fc-def">–</div></div>
+            </div>
+          </div>
+          <div class="confidence-row" id="conf-row" style="display:none">
+            <button class="conf-btn again" onclick="rateCard('again')">🔁 Nochmals</button>
+            <button class="conf-btn good" onclick="rateCard('good')">✅ Weiss ich</button>
+          </div>
+          <div style="margin-top:8px"><button class="btn btn-secondary" style="font-size:0.78rem;padding:6px 14px" onclick="flipCard()">Umdrehen</button></div>
+        </div>
+      </div>
+      <div id="fc-done-wrap" style="display:none">
+        <div class="fc-done-screen"><div style="font-size:2.5rem;margin-bottom:12px">🎉</div><h3>Alle Karten gelernt!</h3><p>Jetzt bereit für den Quiz!</p><button class="btn btn-accent" onclick="initFlashcards()">Von vorne beginnen</button></div>
+      </div>
+    </section>
+
+    <!-- MATCHING -->
+    <section class="page" id="page-matching">
+      <div class="section-header">
+        <div class="section-title">🔗 Zuordnung<small>Begriffe &amp; Definitionen — Ziehen &amp; Ablegen</small></div>
+        <div class="section-actions"><button class="btn btn-accent" onclick="checkMatching()">✓ Überprüfen</button><button class="btn btn-secondary" onclick="resetMatching()">↺ Neu</button></div>
+      </div>
+      <div id="matching-result" class="match-result" style="display:none"></div>
+      <div class="matching-grid">
+        <div><div class="matching-col-label">Begriffe (ziehen)</div><div id="match-terms" style="display:flex;flex-direction:column;gap:8px"></div></div>
+        <div><div class="matching-col-label">Definitionen (ablegen)</div><div id="match-defs" style="display:flex;flex-direction:column;gap:8px"></div></div>
+      </div>
+      <div class="matching-actions"><button class="btn btn-accent" onclick="checkMatching()">✓ Prüfen</button><button class="btn btn-secondary" onclick="resetMatching()">↺ Neu starten</button></div>
+    </section>
+
+    <!-- LÜCKENTEXT -->
+    <section class="page" id="page-fitb">
+      <div class="section-header">
+        <div class="section-title">✏️ Lückentext<small>Füll die Lücken aus!</small></div>
+        <div class="section-actions">
+          <button class="btn btn-accent" onclick="checkFitb()">✓ Überprüfen</button>
+          <button class="btn btn-secondary" onclick="showFitbAnswers()">👁 Lösung</button>
+          <button class="btn btn-secondary" onclick="resetFitb()">↺ Reset</button>
+        </div>
+      </div>
+      <div id="fitb-container"></div>
+    </section>
+
+    <!-- KÜNDIGUNGSRECHNER -->
+    <section class="page" id="page-krechner">
+      <div class="section-header"><div class="section-title">📅 Kündigungsfristen-Rechner<small>Ordentliche Kündigung nach OR — Termin berechnen</small></div></div>
+      <div class="krechner-wrap">
+
+        <div class="krechner-row">
+          <label>Art der Mietsache</label>
+          <select id="kr-type" onchange="krechnerCalc()">
+            <option value="wohnung">Wohnung (Art. 266c OR)</option>
+            <option value="geschaeft">Geschäftsräume (Art. 266d OR)</option>
+            <option value="zimmer">Möbliertes Zimmer / Einstellplatz (Art. 266e OR)</option>
+            <option value="beweglich">Bewegliche Sachen (Art. 266f OR)</option>
+          </select>
+        </div>
+        <div class="krechner-row">
+          <label>Gewünschtes Kündigungsdatum</label>
+          <input type="date" id="kr-date" oninput="krechnerCalc()"/>
+        </div>
+        <div class="krechner-row">
+          <label>Vertragsbeginn</label>
+          <input type="date" id="kr-start" oninput="krechnerCalc()"/>
+        </div>
+
+        <div class="krechner-result" id="kr-result" style="display:none">
+          <div class="krechner-result-label">Frühestmöglicher Kündigungstermin</div>
+          <div class="krechner-date" id="kr-result-date">–</div>
+          <div class="krechner-sub" id="kr-result-sub">–</div>
+        </div>
+        <div class="info-box amber" id="kr-info" style="display:none"></div>
+
+        <hr class="krechner-divider"/>
+        <div class="krechner-section-label">Gesetzliche Fristen &amp; Termine (Übersicht)</div>
+        <div class="krechner-ref-grid">
+          <div class="krechner-ref-item">
+            <div class="krechner-ref-label">Wohnungen</div>
+            <div class="krechner-ref-val">3 Monate Frist</div>
+            <div class="krechner-ref-art">Art. 266c OR · Termin: Ortsgebrauch AG = 31.3 / 30.6 / 30.9</div>
+          </div>
+          <div class="krechner-ref-item">
+            <div class="krechner-ref-label">Geschäftsräume</div>
+            <div class="krechner-ref-val">6 Monate Frist</div>
+            <div class="krechner-ref-art">Art. 266d OR · Termin: Ortsgebrauch</div>
+          </div>
+          <div class="krechner-ref-item">
+            <div class="krechner-ref-label">Möbl. Zimmer / Einstellplatz</div>
+            <div class="krechner-ref-val">2 Wochen Frist</div>
+            <div class="krechner-ref-art">Art. 266e OR · Termin: jeder Monatserste</div>
+          </div>
+          <div class="krechner-ref-item">
+            <div class="krechner-ref-label">Bewegliche Sachen</div>
+            <div class="krechner-ref-val">3 Tage Frist</div>
+            <div class="krechner-ref-art">Art. 266f OR · Termin: beliebig</div>
+          </div>
+        </div>
+        <hr class="krechner-divider"/>
+        <div class="krechner-section-label">Formvorschriften Kündigung</div>
+        <div class="two-col" style="margin-top:0">
+          <div class="info-box green">✍️ <strong>Durch den Mieter</strong><br/>Einfache Schriftlichkeit (Art. 266l Abs. 1 OR)<br/>Familienwohnung: zusätzlich Einverständnis beider Ehepartner (Art. 266m OR)</div>
+          <div class="info-box red">📋 <strong>Durch den Vermieter</strong><br/>Qualifizierte Schriftlichkeit = amtlich bewilligtes Formular (Art. 266l OR)<br/>Familienwohnung: je ein separates Schreiben (Art. 266n OR)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="page" id="page-quiz">
+      <div class="section-header"><div class="section-title">❓ Quiz<small>Fragen zufällig gemischt — 3 Schwierigkeitsstufen</small></div></div>
+      <div id="quiz-setup">
+        <div style="margin-bottom:16px">
+          <div style="font-size:0.8rem;color:var(--text3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Schwierigkeit:</div>
+          <div class="quiz-diff-select">
+            <button class="diff-btn active-easy" onclick="setDifficulty('easy',this)">🟢 Leicht (~4.0)</button>
+            <button class="diff-btn" onclick="setDifficulty('medium',this)">🔵 Mittel (~5.0)</button>
+            <button class="diff-btn" onclick="setDifficulty('hard',this)">🔴 Schwer (~6.0)</button>
+          </div>
+        </div>
+        <button class="btn btn-accent" onclick="startQuiz()" style="margin-bottom:20px">Quiz starten →</button>
+        <div style="font-size:0.8rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Letzte Ergebnisse</div>
+        <div class="history-list" id="history-list"><div class="empty-state">Noch keine Versuche.</div></div>
+      </div>
+      <div id="quiz-run" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div style="font-size:0.8rem;color:var(--text3)">Frage <span id="q-num">1</span> von <span id="q-total">0</span></div>
+          <button class="btn btn-secondary" onclick="abortQuiz()" style="font-size:0.75rem;padding:5px 12px">Abbrechen</button>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quiz-prog-bar" style="width:0%"></div></div>
+        <div style="margin-bottom:16px"></div>
+        <div class="quiz-q">
+          <div class="quiz-q-number" id="q-label"></div>
+          <div class="quiz-q-text" id="q-text"></div>
+          <div class="quiz-options" id="q-options"></div>
+          <div class="quiz-explain" id="q-explain"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:16px">
+          <button class="btn btn-accent" id="quiz-next-btn" onclick="nextQuestion()" style="display:none">Nächste Frage →</button>
+        </div>
+      </div>
+      <div id="quiz-result" style="display:none">
+        <div class="quiz-result">
+          <div class="quiz-score-ring" id="result-ring"><div class="quiz-score-num" id="result-score"></div><div class="quiz-score-label">Richtig</div></div>
+          <div class="quiz-result-grade" id="result-grade"></div>
+          <div class="quiz-result-sub" id="result-sub"></div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-accent" onclick="startQuiz()">Nochmal</button>
+            <button class="btn btn-secondary" onclick="showQuizSetup()">Schwierigkeit ändern</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXAM -->
+    <section class="page" id="page-exam">
+      <div class="section-header"><div class="section-title">🕐 Prüfungssimulation<small>Kein Feedback während — Korrektur erst am Schluss</small></div></div>
+      <div id="exam-setup-view">
+        <div class="exam-setup">
+          <h2>Bereit für die Simulation?</h2>
+          <p>Gemischte Aufgaben aus allen Schwierigkeitsstufen. Kein Feedback während der Prüfung — erst am Schluss vollständige Korrektur mit Erklärungen.</p>
+          <div class="exam-meta">
+            <div class="exam-meta-item"><div class="exam-meta-val">15</div><div class="exam-meta-label">Aufgaben</div></div>
+            <div class="exam-meta-item"><div class="exam-meta-val">15</div><div class="exam-meta-label">Minuten</div></div>
+            <div class="exam-meta-item"><div class="exam-meta-val">1–6</div><div class="exam-meta-label">Notenskala</div></div>
+          </div>
+          <button class="btn btn-accent" onclick="startExam()">Simulation starten →</button>
+        </div>
+      </div>
+      <div id="exam-run-view" style="display:none">
+        <div style="text-align:center;margin-bottom:16px">
+          <span class="exam-timer" id="exam-timer">15:00</span>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:4px">Aufgabe <span id="exam-q-num">1</span> von <span id="exam-q-total">15</span></div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="exam-prog-bar" style="width:0%"></div></div>
+        <div style="margin:14px 0"></div>
+        <div class="quiz-q">
+          <div class="quiz-q-number" id="exam-q-label"></div>
+          <div class="quiz-q-text" id="exam-q-text"></div>
+          <div id="exam-q-options" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+        <div style="margin-top:14px;text-align:right">
+          <button class="btn btn-accent" id="exam-next-btn" onclick="nextExamQuestion()" style="display:none">Weiter →</button>
+        </div>
+      </div>
+      <div id="exam-result-view" style="display:none">
+        <div class="quiz-result" style="margin-bottom:24px">
+          <div class="quiz-score-ring" id="exam-result-ring"><div class="quiz-score-num" id="exam-result-score"></div><div class="quiz-score-label">Richtig</div></div>
+          <div class="quiz-result-grade" id="exam-result-grade"></div>
+          <div class="quiz-result-sub" id="exam-result-sub"></div>
+          <button class="btn btn-accent" onclick="resetExam()">Nochmal versuchen</button>
+        </div>
+        <div style="font-family:'Lora',serif;font-size:1.15rem;font-weight:600;margin-bottom:12px">📋 Vollständige Korrektur</div>
+        <div class="exam-correction-list" id="exam-correction-list"></div>
+      </div>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section class="page" id="page-glossary">
+      <div class="section-header">
+        <div class="section-title">📖 Glossar<small>Alle Rechtsbegriffe einfach erklärt</small></div>
+        <div class="section-actions"><input type="text" id="glossary-search" placeholder="Begriff suchen…" oninput="filterGlossary(this.value)" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-size:0.82rem;outline:none;width:180px"/></div>
+      </div>
+      <div class="glossary-grid" id="glossary-grid"></div>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg></button>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+
+const crashSlides=[
+  {eyebrow:'Privatrecht — Grundlagen',title:'Privatrecht & Rechtsquellen',bullets:[
+    '<strong>Privatrecht</strong> regelt Beziehungen zwischen Privatpersonen (im Gegensatz zum öffentlichen Recht = Staat vs. Bürger)',
+    '<strong>ZGB</strong> = Zivilgesetzbuch (Personenrecht, Familienrecht, Sachenrecht) · <strong>OR</strong> = Obligationenrecht (Verträge, Haftung)',
+    '<strong>Dispositiv:</strong> Gesetz gilt, aber Parteien können abweichen (z.B. Lieferdatum im Kaufvertrag)',
+    '<strong>Relativ zwingend:</strong> Abweichung nur <em>zugunsten</em> der schwächeren Partei erlaubt (z.B. Kündigungsschutz)',
+    '<strong>Zwingend:</strong> Keine Abweichung möglich (z.B. Verbot der Kinderarbeit)'
+  ]},
+  {eyebrow:'Privatrecht — Rechtsgrundsätze',title:'Einleitungsartikel ZGB',bullets:[
+    '<strong>Guter Glaube (Art. 3 ZGB):</strong> Wer nicht weiss und nicht wissen muss, dass sein Handeln unrechtmässig ist, ist gutgläubig',
+    '<strong>Treu und Glauben (Art. 2 ZGB):</strong> Jedermann muss Rechte nach Treu und Glauben ausüben — kein Missbrauch von Rechten',
+    '<strong>Beweislast (Art. 8 ZGB):</strong> Wer Rechte geltend macht, muss die Tatsachen beweisen — «Beweislast trägt der Anspruchsteller»',
+    '<strong>Lückenfüllung (Art. 1 ZGB):</strong> Richter entscheidet nach Gewohnheitsrecht, subsidiär nach eigenem Ermessen'
+  ]},
+  {eyebrow:'Obligationen — 3 Entstehungsgründe',title:'Wie entsteht eine Obligation?',bullets:[
+    '<strong>1. Vertrag:</strong> Freiwillige Einigung zweier Parteien auf gegenseitige Leistungen (häufigster Grund!) — z.B. Kaufvertrag',
+    '<strong>2. Unerlaubte Handlung:</strong> Jemand schädigt eine andere Person rechtswidrig → Pflicht zu Schadenersatz (Art. 41 OR)',
+    '<strong>3. Ungerechtfertigte Bereicherung:</strong> Jemand erhält eine Leistung ohne Rechtsgrund → muss zurückgegeben werden (Art. 62 OR)',
+    'Obligation = Schuldverhältnis mit <strong>Schuldner</strong> (Verpflichtung) und <strong>Gläubiger</strong> (Anspruch)'
+  ]},
+  {eyebrow:'Obligationen — Haftungsarten',title:'Verschuldens- und Kausalhaftung',bullets:[
+    '<strong>Verschuldenshaftung (Art. 41 OR):</strong> Schaden + Widerrechtlichkeit + Kausalzusammenhang + <em>Verschulden</em> = Haftung',
+    '<strong>Milde Kausalhaftung:</strong> Keine persönliche Schuld nötig, aber Befreiung möglich durch Nachweis sorgfältigen Verhaltens (z.B. Tierhalterhaftung Art. 56, Werkeigentümerhaftung Art. 58, Elternhaftung Art. 333 ZGB)',
+    '<strong>Scharfe Kausalhaftung:</strong> Haftung auch ohne Sorgfaltspflichtverletzung — Spezialgesetz schreibt Haftung vor (z.B. Motorfahrzeuge, Eisenbahn, Flugzeuge, Atomkraftwerke)'
+  ]},
+  {eyebrow:'Mietrecht — Bewerbung & Kosten',title:'Mietwohnung suchen & bewerben',bullets:[
+    'Schritte: Besichtigung → Betreibungsauszug bestellen → Anmeldeformular → Bewerbungsschreiben → Vertrag → Kaution → Wohnungsübergabe mit Protokoll',
+    '<strong>Faustregel Miete:</strong> max. 1/3 des Nettoeinkommens (Art. 253 OR)',
+    '<strong>Mietzinsdepot:</strong> max. 3 Monatsmieten (Art. 257e OR) — auf Sperrkonto',
+    '<strong>Nebenkosten:</strong> Heizung, Strom, Wasser, Hauswart — kommen zur Nettomiete dazu',
+    'Beispiel 2.5-Zi-Whg: Miete CHF 1350 + Nebenkosten CHF 190 + Versicherung CHF 40 + Internet CHF 100 = CHF 1680/Monat'
+  ]},
+  {eyebrow:'Mietrecht — Pflichten',title:'Pflichten von Vermieter & Mieter',bullets:[
+    '<strong>Vermieter:</strong> Übergabe in tauglichem Zustand (Art. 256 OR) · schriftliches Übergabeprotokoll (Art. 256a OR) · ausserordentlicher Unterhalt (grosse Reparaturen)',
+    '<strong>Mieter:</strong> Pünktliche Mietzinszahlung (Art. 257 OR) · Sorgfalt und Rücksichtnahme (Art. 257f OR) · laufender Unterhalt (Reinigung + kleine Reparaturen bis ~CHF 200)',
+    '<strong>Mängel:</strong> Mieter kann Mietzinsreduktion, Hinterlegung, Beseitigung auf Kosten des Vermieters oder fristlose Kündigung (nur schwerer Mangel!) verlangen',
+    '<strong>Verzug:</strong> Vermieter setzt 30-Tage-Frist, danach ausserordentliche Kündigung auf 30 Tage'
+  ]},
+  {eyebrow:'Mietrecht — Kündigung',title:'Ordentliche Kündigungsfristen',bullets:[
+    '<strong>Wohnungen (Art. 266c OR):</strong> 3 Monate Frist · Termin: Ortsgebrauch (Kt. AG: 31.3 / 30.6 / 30.9)',
+    '<strong>Geschäftsräume (Art. 266d OR):</strong> 6 Monate Frist · Termin: Ortsgebrauch',
+    '<strong>Möblierte Zimmer/Einstellplätze (Art. 266e OR):</strong> 2 Wochen Frist · jeden Monat',
+    '<strong>Form Mieter:</strong> Einfache Schriftlichkeit · <strong>Form Vermieter:</strong> Amtlich bewilligtes Formular (qualifizierte Schriftlichkeit)',
+    '<strong>Familienwohnung:</strong> beide Ehepartner müssen zustimmen/separat informiert werden'
+  ]},
+  {eyebrow:'Mietrecht — Schutz & Wohnungsmarkt',title:'Kündigungsschutz & Schweizer Wohnungsnot',bullets:[
+    '<strong>Missbräuchliche Kündigung (Art. 271 OR):</strong> Kündigung verstösst gegen Treu und Glauben → nichtig · Schutz bis 3 Jahre',
+    '<strong>Erstreckung (Art. 272 OR):</strong> Kündigung verursacht besondere Härte → Aufschub bis 4 Jahre · Schlichtungsbehörde vermittelt kostenlos',
+    '<strong>Wohnungsknappheit Schweiz:</strong> Mieten so stark gestiegen wie seit 20 Jahren nicht mehr · Leerkündigungen verdrängen ärmere Menschen · Leerstandsquote historisch tief',
+    '<strong>Schlichtungsbehörde:</strong> Kantonales Gericht oder Mietamt · kostenlos · schnell · z.B. bei Streit über Kaution, Mängel, Kündigung'
+  ]}
+];
+
+const standardCards=[
+  {emoji:'⚖️',title:'Privatrecht vs. öffentliches Recht & Gesetzesarten',meta:'~3 Min.',bodyHtml:`
+    <p>Das <strong>Privatrecht</strong> regelt die Rechtsbeziehungen zwischen gleichgestellten Privatpersonen. Das öffentliche Recht regelt das Verhältnis zwischen Staat und Bürger.</p>
+    <table class="mini-table"><tr><th>Gesetzesart</th><th>Bedeutung</th><th>Beispiel</th></tr>
+    <tr><td><strong>Dispositiv</strong></td><td>Gilt, aber Parteien dürfen abweichen</td><td>Liefertermin im Kaufvertrag</td></tr>
+    <tr><td><strong>Relativ zwingend</strong></td><td>Abweichung nur zugunsten der schwächeren Partei</td><td>Kündigungsfristen (Mieter bekommt mehr Schutz)</td></tr>
+    <tr><td><strong>Zwingend</strong></td><td>Keine Abweichung möglich</td><td>Verbot der Kinderarbeit</td></tr></table>
+    <div class="info-box blue">📘 <strong>ZGB-Einleitungsartikel:</strong> Guter Glaube (Art. 3), Treu und Glauben (Art. 2), Beweislast (Art. 8), Lückenfüllung (Art. 1)</div>`},
+  {emoji:'🔗',title:'Entstehungsgründe von Obligationen',meta:'~3 Min.',bodyHtml:`
+    <p>Eine <strong>Obligation</strong> = Schuldverhältnis mit Schuldner (Pflicht) und Gläubiger (Anspruch). Sie entsteht auf drei Wegen:</p>
+    <div class="two-col">
+      <div class="info-box green"><strong>1. Vertrag</strong><br/>Freiwillige Einigung · häufigster Weg · gegenseitige Leistungen verabredet</div>
+      <div class="info-box red"><strong>2. Unerlaubte Handlung</strong><br/>Schaden durch widerrechtliches Verhalten · Schadenersatzpflicht (Art. 41 OR)</div>
+    </div>
+    <div class="info-box amber" style="margin-top:8px"><strong>3. Ungerechtfertigte Bereicherung</strong><br/>Leistung ohne Rechtsgrund erhalten → muss zurückgegeben werden (Art. 62 OR) · z.B. Doppelzahlung, falscher Lottogewinn</div>`},
+  {emoji:'⚡',title:'Haftungsarten im Überblick',meta:'~3 Min.',bodyHtml:`
+    <table class="mini-table"><tr><th>Haftungsart</th><th>Voraussetzung</th><th>Befreiung möglich?</th><th>Beispiele</th></tr>
+    <tr><td><strong>Verschuldenshaftung</strong></td><td>Schaden + Widerrechtlichkeit + Kausalität + Verschulden</td><td>Ja (kein Verschulden)</td><td>Art. 41 OR — allgemeine Grundregel</td></tr>
+    <tr><td><strong>Milde Kausalhaftung</strong></td><td>Kein persönliches Verschulden nötig</td><td>Ja (Sorgfaltsbeweis)</td><td>Tierhalter, Werkeigentümer, Eltern, Geschäftsherr</td></tr>
+    <tr><td><strong>Scharfe Kausalhaftung</strong></td><td>Haftung durch Spezialgesetz</td><td>Nein</td><td>Motorfahrzeuge, Eisenbahn, Flugzeuge, Atomkraftwerke</td></tr></table>`},
+  {emoji:'🏠',title:'Mietbewerbung & Kosten',meta:'~3 Min.',bodyHtml:`
+    <p>Schritte der Wohnungsbewerbung: Besichtigung → Betreibungsauszug → Anmeldeformular → Motivationsschreiben → Vertrag unterzeichnen → Kaution → Wohnungsübergabe mit Protokoll.</p>
+    <div class="info-box accent"><strong>Budgetregel:</strong> Miete max. 1/3 des Nettoeinkommens (Art. 253 OR) · Mietzinsdepot max. 3 Monatsmieten auf Sperrkonto (Art. 257e OR)</div>
+    <div class="example-block"><strong>Beispiel: 2.5 Zimmerwohnung (monatlich)</strong>Miete: CHF 1350 · Nebenkosten: CHF 190 · Versicherung: CHF 40 · Internet/TV: CHF 100 · Total: CHF 1680</div>`},
+  {emoji:'📋',title:'Pflichten beim Mietvertrag',meta:'~4 Min.',bodyHtml:`
+    <div class="two-col">
+      <div class="info-box blue"><strong>Pflichten Vermieter</strong><br/>• Übergabe in tauglichem Zustand (Art. 256 OR)<br/>• Schriftliches Übergabeprotokoll<br/>• Ausserordentlicher Unterhalt<br/>• Mietzins des Vormieters auf Anfrage nennen</div>
+      <div class="info-box amber"><strong>Pflichten Mieter</strong><br/>• Pünktliche Mietzinszahlung (Art. 257 OR)<br/>• Sorgfalt und Rücksichtnahme (Art. 257f OR)<br/>• Laufender Unterhalt (~CHF 200 Grenze)<br/>• Mängel melden und Reparaturen dulden</div>
+    </div>
+    <div class="info-box red" style="margin-top:8px">⚠️ <strong>Zahlungsverzug:</strong> Vermieter setzt schriftliche Nachfrist von 30 Tagen. Zahlt Mieter nicht → ausserordentliche Kündigung auf 30 Tage Monatsende möglich.</div>`},
+  {emoji:'📅',title:'Beendigung des Mietvertrags',meta:'~4 Min.',bodyHtml:`
+    <table class="mini-table"><tr><th>Mietsache</th><th>Frist</th><th>Termin</th><th>Artikel</th></tr>
+    <tr><td>Wohnungen</td><td>3 Monate</td><td>Ortsgebrauch (AG: 31.3/30.6/30.9)</td><td>Art. 266c OR</td></tr>
+    <tr><td>Geschäftsräume</td><td>6 Monate</td><td>Ortsgebrauch</td><td>Art. 266d OR</td></tr>
+    <tr><td>Möbl. Zimmer / Einstellplatz</td><td>2 Wochen</td><td>Jeder Monat</td><td>Art. 266e OR</td></tr>
+    <tr><td>Bewegliche Sachen</td><td>3 Tage</td><td>Beliebig</td><td>Art. 266f OR</td></tr></table>
+    <div class="two-col" style="margin-top:10px">
+      <div class="info-box green">✍️ <strong>Form Mieter:</strong> Einfache Schriftlichkeit</div>
+      <div class="info-box red">📋 <strong>Form Vermieter:</strong> Amtlich bewilligtes Formular</div>
+    </div>`},
+  {emoji:'🛡️',title:'Kündigungsschutz & Schlichtungsbehörde',meta:'~3 Min.',bodyHtml:`
+    <div class="info-box purple">⚠️ <strong>Missbräuchliche Kündigung (Art. 271 OR):</strong> Kündigung verstösst gegen Treu und Glauben (z.B. Kündigung wegen Beschwerde über Mängel) → Kündigung ist nichtig · Schutz bis zu 3 Jahre</div>
+    <div class="info-box amber" style="margin-top:8px">⏳ <strong>Erstreckung (Art. 272 OR):</strong> Kündigung verursacht besondere Härte (z.B. keine vergleichbare Wohnung findbar) → Aufschub bis 4 Jahre</div>
+    <div class="info-box green" style="margin-top:8px">🏛️ <strong>Schlichtungsbehörde:</strong> Kantonales Gericht oder Mietamt · kostenlos · vermittelt schnell und einfach zwischen Mieter und Vermieter</div>`},
+];
+
+const fullCards=[
+  {emoji:'⚖️',title:'Privatrecht: Grundlagen, Systematik & ZGB-Einleitungsartikel',meta:'~6 Min.',bodyHtml:`
+    <p>Das schweizerische Recht teilt sich in <strong>Privatrecht</strong> (OR, ZGB) und <strong>öffentliches Recht</strong> (Strafrecht, Steuerrecht etc.). Im Privatrecht sind die Parteien grundsätzlich gleichgestellt.</p>
+    <table class="mini-table"><tr><th>Gesetzesart</th><th>Was bedeutet das?</th><th>Beispiel Mietrecht</th></tr>
+    <tr><td><strong>Dispositiv</strong></td><td>Gilt, wenn nichts anderes vereinbart. Parteien dürfen nach Belieben abweichen.</td><td>Zahlungsmodalitäten im Mietvertrag</td></tr>
+    <tr><td><strong>Relativ zwingend</strong></td><td>Abweichung nur zugunsten der schwächeren Partei erlaubt. Häufig im Mietrecht!</td><td>Ordentliche Kündigungsfrist kann verlängert (nicht verkürzt) werden</td></tr>
+    <tr><td><strong>Zwingend (absolut)</strong></td><td>Keine Abweichung möglich. Verstoss = Nichtigkeit der Vertragsklausel.</td><td>Verbot übermässig hoher Mietzinsdepots (&gt;3 Monatsmieten)</td></tr></table>
+    <div class="info-box blue">📘 <strong>Wichtige ZGB-Einleitungsartikel:</strong><br/>
+    <strong>Art. 1 ZGB — Lückenfüllung:</strong> Gibt es keine Rechtsregel, schafft der Richter nach Gewohnheitsrecht oder, wo keins besteht, nach eigenem Ermessen.<br/>
+    <strong>Art. 2 ZGB — Treu und Glauben:</strong> Rechte müssen nach Treu und Glauben ausgeübt werden. Rechtsmissbrauch findet keinen Schutz.<br/>
+    <strong>Art. 3 ZGB — Guter Glaube:</strong> Wer in guten Treuen ist = wer nicht weiss und nicht wissen muss, dass sein Recht nicht besteht. Gesetz schützt den Gutgläubigen.<br/>
+    <strong>Art. 8 ZGB — Beweislast:</strong> Wer aus einer behaupteten Tatsache Rechte ableitet, muss diese Tatsache beweisen.</div>
+    <div class="example-block"><strong>Fallbeispiel Treu und Glauben</strong>Ein Mieter beschwert sich über Mängel. Daraufhin kündigt der Vermieter. → Kündigung verstösst gegen Treu und Glauben (Art. 2 ZGB) → Missbräuchliche Kündigung (Art. 271 OR) → nichtig.</div>`},
+  {emoji:'🔗',title:'Entstehungsgründe von Obligationen (detailliert)',meta:'~6 Min.',bodyHtml:`
+    <p>Das Obligationenrecht (OR) regelt <strong>Schuldverhältnisse</strong>. Eine Obligation entsteht auf genau drei Wegen:</p>
+    <div class="info-box green"><strong>1. Vertrag (Art. 1–40 OR)</strong><br/>Häufigster Entstehungsgrund. Erfordert:<br/>
+    (a) Einigung über die wesentlichen Leistungen (Angebot + Annahme)<br/>
+    (b) Handlungsfähigkeit/Vertragsfähigkeit beider Parteien<br/>
+    (c) Korrekte Form (einfach, qualifiziert schriftlich oder öffentlich beurkundet)<br/>
+    (d) Zulässiger Vertragsinhalt<br/>
+    Beispiele: Kauf-, Miet-, Arbeits-, Lehrvertrag</div>
+    <div class="info-box red" style="margin-top:8px"><strong>2. Unerlaubte Handlung — Verschuldenshaftung (Art. 41 OR)</strong><br/>4 Voraussetzungen müssen gleichzeitig erfüllt sein:<br/>
+    • <strong>Schaden</strong> = Vermögensnachteil<br/>
+    • <strong>Widerrechtlichkeit</strong> = Verletzung einer Rechtsnorm<br/>
+    • <strong>Kausalzusammenhang</strong> = Schaden wurde durch das Verhalten verursacht<br/>
+    • <strong>Verschulden</strong> = Vorsatz oder Fahrlässigkeit</div>
+    <div class="info-box amber" style="margin-top:8px"><strong>3. Ungerechtfertigte Bereicherung (Art. 62 OR)</strong><br/>Jemand wird ohne rechtlichen Grund auf Kosten eines anderen bereichert. Voraussetzungen:<br/>
+    • Bereicherung einer Person<br/>
+    • Entreicherung der anderen Person<br/>
+    • Kein Rechtsgrund für die Bereicherung<br/>
+    → Bereicherter muss zurückgeben — auch wenn er den Betrag schon ausgegeben hat!</div>
+    <div class="example-block"><strong>Fallbeispiel Ungerechtfertigte Bereicherung</strong>LOTTO überweist Thea CHF 50 000 fälschlicherweise. Kein Rechtsgrund → Thea muss alles zurückgeben (Art. 62 OR), auch wenn sie CHF 5000 bereits für eine Feier ausgegeben hat.</div>`},
+  {emoji:'⚡',title:'Haftungsarten im Detail: Verschulden, milde & scharfe Kausalität',meta:'~6 Min.',bodyHtml:`
+    <p>Das OR kennt verschiedene Haftungsmodelle — je nach Situation greift eine andere Regel:</p>
+    <div class="info-box blue"><strong>Verschuldenshaftung (Art. 41 OR) — Grundregel</strong><br/>Der Schädiger haftet nur, wenn er <em>persönlich schuldhaft</em> gehandelt hat (Vorsatz oder Fahrlässigkeit). Kann sich befreien: «Ich habe nichts falsch gemacht.»</div>
+    <div class="info-box amber" style="margin-top:8px"><strong>Milde Kausalhaftung — kein persönliches Verschulden nötig</strong><br/>Haftung entsteht durch besondere Verantwortung (Tiere, Gebäude, Kinder, Angestellte). <em>Befreiung möglich</em>: Beweis, dass alle zumutbare Sorgfalt angewendet wurde.<br/>
+    • <strong>Art. 56 OR</strong> — Tierhalterhaftung<br/>
+    • <strong>Art. 58 OR</strong> — Werkeigentümerhaftung (Eiszapfen, defektes Geländer)<br/>
+    • <strong>Art. 333 ZGB</strong> — Elternhaftung für Kinder<br/>
+    • Geschäftsherrenhaftung</div>
+    <div class="info-box red" style="margin-top:8px"><strong>Scharfe Kausalhaftung — keine Befreiung möglich</strong><br/>Spezialgesetz rechtfertigt die verschuldensunabhängige Haftung. Person schafft eine potenziell gefährliche Situation → haftet immer.<br/>
+    • Motorfahrzeughalter (SVG)<br/>
+    • Eisenbahngesellschaften<br/>
+    • Fluggesellschaften<br/>
+    • Atomkraftwerke</div>
+    <div class="example-block"><strong>Fallbeispiel Eiszapfen</strong>Eiszapfen fällt vom Hausdach eines Restaurants → verletzt Fussgängerin. Der Restaurantbesitzer als Werkeigentümer haftet nach Art. 58 OR (milde Kausalhaftung). Kann sich befreien, wenn er beweist, das Dach regelmässig kontrolliert zu haben.</div>`},
+  {emoji:'🏠',title:'Gebrauchsüberlassungsverträge: Miete, Pacht & Leasing',meta:'~5 Min.',bodyHtml:`
+    <p>Alle drei Vertragsarten haben gemeinsam: <strong>vorübergehende Gebrauchsüberlassung gegen Entgelt.</strong></p>
+    <table class="mini-table"><tr><th>Merkmal</th><th>Mietvertrag</th><th>Pachtvertrag</th><th>Leasingvertrag</th></tr>
+    <tr><td>Parteien</td><td>Mieter / Vermieter</td><td>Pächter / Verpächter</td><td>Leasingnehmer / Leasinggeber</td></tr>
+    <tr><td>Dauer</td><td>Befristet oder unbefristet</td><td>Befristet oder unbefristet</td><td>Befristet</td></tr>
+    <tr><td>Vertragsform</td><td>Formfrei (Schrift üblich)</td><td>Formfrei (Schrift üblich)</td><td>Qualifizierte Schriftlichkeit</td></tr>
+    <tr><td>Gegenstand</td><td>Sache (Wohnung) gegen Mietzins</td><td>Wirtschaftl. Nutzung (Restaurant) gegen Pachtzins</td><td>Sache (Auto) gegen Leasingzins</td></tr>
+    <tr><td>Widerrufsrecht</td><td>Nein</td><td>Nein</td><td>Ja (14 Tage, Konsumgüterleasing)</td></tr>
+    <tr><td>Unterhalt</td><td>Laufend: Mieter; ausserordentlich: Vermieter</td><td>Laufend: Pächter; ausserordentlich: Verpächter</td><td>Vollständig: Leasingnehmer</td></tr></table>
+    <div class="info-box accent" style="margin-top:10px">💡 Art. 253 OR definiert den Mietvertrag: Der Vermieter verpflichtet sich, dem Mieter eine Sache zum Gebrauch zu überlassen. Der Mieter verpflichtet sich, einen Mietzins zu bezahlen.</div>`},
+  {emoji:'📋',title:'Pflichten beim Mietvertrag (vollständig mit Artikeln)',meta:'~6 Min.',bodyHtml:`
+    <div class="info-box blue"><strong>Pflichten des Vermieters</strong><br/>
+    • Termingerechte Übergabe in tauglichem Zustand → <span class="art-badge">Art. 256 OR</span><br/>
+    • Schriftliches, unterschriebenes Wohnungsübergabeprotokoll → <span class="art-badge">Art. 256a OR</span><br/>
+    • Mietzins des Vormieters auf Verlangen mitteilen<br/>
+    • Ausserordentlicher Unterhalt (grosse Reparaturen) → <span class="art-badge">Art. 256 OR</span><br/>
+    • Interessen des Mieters bei Mängelbehebung berücksichtigen</div>
+    <div class="info-box amber" style="margin-top:8px"><strong>Rechte des Mieters bei Untätigkeit des Vermieters</strong> → <span class="art-badge">Art. 259a ff. OR</span><br/>
+    • Fristlose Kündigung (nur bei <em>schwerem</em> Mangel)<br/>
+    • Beseitigung auf Kosten des Vermieters<br/>
+    • Mietzinsreduktion<br/>
+    • Schadenersatz (bei Folgeschäden)<br/>
+    • Hinterlegung des Mietzinses</div>
+    <div class="info-box green" style="margin-top:8px"><strong>Pflichten des Mieters</strong><br/>
+    • Pünktliche Zahlung Mietzins + Nebenkosten → <span class="art-badge">Art. 257 OR</span><br/>
+    • Mietzinsdepot (max. 3 Monatsmieten auf Sperrkonto) → <span class="art-badge">Art. 257e OR</span><br/>
+    • Sorgfalt + Rücksichtnahme auf Mitbewohner → <span class="art-badge">Art. 257f OR</span><br/>
+    • Laufender Unterhalt (Reinigung + kleine Reparaturen ~CHF 200) → <span class="art-badge">Art. 259 OR</span><br/>
+    • Grosse Reparaturen melden und dulden → <span class="art-badge">Art. 257g OR</span></div>
+    <div class="info-box red" style="margin-top:8px">⚠️ <strong>Zahlungsverzug (Art. 257d OR):</strong> Vermieter setzt schriftliche Nachfrist von 30 Tagen. Zahlt Mieter nicht: ausserordentliche Kündigung auf Monatsende (30 Tage). Bei Geschäftsräumen zusätzlich: Retentionsrecht am Mobiliar des Mieters.</div>`},
+  {emoji:'📅',title:'Beendigung & Kündigung des Mietvertrags (vollständig)',meta:'~7 Min.',bodyHtml:`
+    <p>Befristete Mietverträge enden automatisch mit Zeitablauf. Unbefristete Verträge enden durch ordentliche oder ausserordentliche Kündigung.</p>
+    <table class="mini-table"><tr><th>Mietsache</th><th>Frist</th><th>Termin</th><th>Artikel</th></tr>
+    <tr><td>Wohnungen</td><td>3 Monate</td><td>Ortsgebrauch (AG: 31.3 / 30.6 / 30.9)</td><td><span class="art-badge">Art. 266c OR</span></td></tr>
+    <tr><td>Geschäftsräume</td><td>6 Monate</td><td>Ortsgebrauch oder alle 3 Monate</td><td><span class="art-badge">Art. 266d OR</span></td></tr>
+    <tr><td>Möbl. Zimmer / Einstellplatz</td><td>2 Wochen</td><td>Jeden Monat seit Vertragsbeginn</td><td><span class="art-badge">Art. 266e OR</span></td></tr>
+    <tr><td>Bewegliche Sachen</td><td>3 Tage</td><td>Beliebiger Zeitpunkt</td><td><span class="art-badge">Art. 266f OR</span></td></tr></table>
+    <div class="two-col" style="margin-top:12px">
+      <div class="info-box green">✍️ <strong>Kündigung durch Mieter</strong><br/>Einfache Schriftlichkeit → <span class="art-badge">Art. 266l Abs. 1 OR</span><br/>Familienwohnung: Einverständnis beider Ehepartner → <span class="art-badge">Art. 266m OR</span></div>
+      <div class="info-box red">📋 <strong>Kündigung durch Vermieter</strong><br/>Qualifizierte Schriftlichkeit (amtlich bewilligtes Formular) → <span class="art-badge">Art. 266l OR</span><br/>Familienwohnung: je separates Schreiben → <span class="art-badge">Art. 266n OR</span></div>
+    </div>
+    <div class="info-box purple" style="margin-top:8px"><strong>Ausserordentliche Kündigung (Auswahl)</strong><br/>
+    • Ersatzmieter stellt sich zur Verfügung → <span class="art-badge">Art. 264 OR</span><br/>
+    • Wichtige Gründe machen Fortsetzung unzumutbar → <span class="art-badge">Art. 266g OR</span><br/>
+    • Konkurs des Mieters → <span class="art-badge">Art. 266h OR</span><br/>
+    • Tod des Mieters (Erben können kündigen) → <span class="art-badge">Art. 266i OR</span></div>
+    <blockquote>«Die ordentlichen Kündigungsfristen und -termine sind gesetzliche Mindestanforderungen. Längere Fristen und andere Termine können vereinbart werden.»</blockquote>`},
+  {emoji:'🛡️',title:'Kündigungsschutz, Schlichtungsbehörde & Schweizer Wohnungsmarkt',meta:'~6 Min.',bodyHtml:`
+    <div class="info-box purple"><strong>Missbräuchliche Kündigung (Art. 271/271a OR)</strong><br/>Kündigung durch den Vermieter ist missbräuchlich, wenn sie gegen Treu und Glauben (Art. 2 ZGB) verstösst.<br/>Typische Fälle: Kündigung wegen Mängelrüge, wegen Klage des Mieters, wegen persönlicher Merkmale.<br/>Rechtsfolge: <strong>Kündigung ist nichtig.</strong> Schutzwirkung bis zu 3 Jahre. → Mieter muss Anfechtung innerhalb von 30 Tagen bei Schlichtungsbehörde einreichen.</div>
+    <div class="info-box amber" style="margin-top:8px"><strong>Erstreckung des Mietvertrags (Art. 272 OR)</strong><br/>Auch eine rechtmässige Kündigung kann ausgesetzt werden, wenn sie den Mieter besonders hart trifft:<br/>• Trotz grosser Bemühungen keine vergleichbare Wohnung findbar<br/>• Schulkinder mitten im Schuljahr<br/>Erstreckung: bis maximal <strong>4 Jahre</strong> · Entscheidung durch Schlichtungsbehörde</div>
+    <div class="info-box green" style="margin-top:8px">🏛️ <strong>Schlichtungsbehörde</strong><br/>Kantonales Gericht oder Mietamt · kostenlos · niederschwellig · schnell · vermittelt zwischen Mieter und Vermieter · Voraussetzung für gerichtliche Klage</div>
+    <div class="info-box red" style="margin-top:8px">📊 <strong>Schweizer Wohnungsmarkt (aktuell)</strong><br/>
+    • Mieten so stark gestiegen wie seit 20 Jahren nicht mehr<br/>
+    • Leerkündigungen in Zürich: verdrängen ärmere Bevölkerungsschichten<br/>
+    • Wohnungsknappheit besonders in Ballungszentren (Zürich, Zug, Basel)<br/>
+    • Leerstandsquote historisch tief → Nachfrage übersteigt Angebot deutlich</div>`},
+];
+
+const flashcardsData=[
+  {term:'Obligation',def:'Schuldverhältnis zwischen Gläubiger (Anspruch) und Schuldner (Pflicht). Entsteht durch Vertrag, unerlaubte Handlung oder ungerechtfertigte Bereicherung.'},
+  {term:'Dispositives Recht',def:'Gesetz gilt, aber die Parteien dürfen davon abweichen. Typisch für viele Vertragsregelungen, wo Vertragsfreiheit herrscht.'},
+  {term:'Relativ zwingendes Recht',def:'Abweichung vom Gesetz nur zugunsten der schwächeren Partei erlaubt. Häufig im Mietrecht: z.B. Kündigungsfristen können verlängert, aber nicht verkürzt werden.'},
+  {term:'Treu und Glauben (Art. 2 ZGB)',def:'Jedermann muss Rechte nach Treu und Glauben ausüben. Rechtsmissbrauch erhält keinen Schutz. Wichtig für Missbräuchliche Kündigung im Mietrecht.'},
+  {term:'Beweislast (Art. 8 ZGB)',def:'Wer aus einer Tatsache Rechte ableitet, muss diese Tatsache beweisen. «Actori incumbit probatio» — der Anspruchsteller trägt die Beweislast.'},
+  {term:'Verschuldenshaftung (Art. 41 OR)',def:'4 Voraussetzungen: Schaden + Widerrechtlichkeit + Kausalzusammenhang + Verschulden (Vorsatz oder Fahrlässigkeit). Allgemeine Grundregel der deliktischen Haftung.'},
+  {term:'Milde Kausalhaftung',def:'Haftung ohne persönliches Verschulden aufgrund besonderer Verantwortung (Tiere, Bauwerke, Kinder). Befreiung durch Nachweis sorgfältigen Verhaltens möglich.'},
+  {term:'Scharfe Kausalhaftung',def:'Haftung aufgrund eines Spezialgesetzes, auch ohne jegliches Verschulden. Keine Befreiung möglich. Gilt für Motorfahrzeuge, Eisenbahn, Flugzeuge, Atomkraftwerke.'},
+  {term:'Ungerechtfertigte Bereicherung (Art. 62 OR)',def:'Wer ohne Rechtsgrund auf Kosten eines anderen bereichert wird, muss die Leistung zurückgeben. Auch wenn das Geld bereits ausgegeben wurde.'},
+  {term:'Mietzinsdepot (Art. 257e OR)',def:'Kaution, die der Mieter dem Vermieter zahlt. Maximum: 3 Monatsmieten. Muss auf ein gesperrtes Konto (Sperrkonto) eingezahlt werden.'},
+  {term:'Laufender Unterhalt',def:'Kleine Reparaturen (bis ~CHF 200) und Reinigung der Mietsache. Pflicht des Mieters nach Art. 259 OR.'},
+  {term:'Ausserordentlicher Unterhalt',def:'Grosse Reparaturen und Erneuerungen zur Erhaltung des tauglichen Zustands. Pflicht des Vermieters (Art. 256 OR). Mieter muss dulden und melden.'},
+  {term:'Ordentliche Kündigung Wohnung',def:'Frist: 3 Monate. Termin: Ortsgebrauch (Kanton AG: 31. März / 30. Juni / 30. September). Artikel: Art. 266c OR.'},
+  {term:'Qualifizierte Schriftlichkeit (Kündigung)',def:'Kündigung durch den Vermieter muss auf einem amtlich bewilligten Formular erfolgen (Art. 266l OR). Einfache Schriftlichkeit reicht nicht.'},
+  {term:'Missbräuchliche Kündigung (Art. 271 OR)',def:'Kündigung, die gegen Treu und Glauben verstösst (z.B. nach Mängelrüge). Ist nichtig. Schutz bis zu 3 Jahre. Anfechtung innerhalb 30 Tage bei Schlichtungsbehörde.'},
+  {term:'Erstreckung (Art. 272 OR)',def:'Aufschub einer rechtmässigen Kündigung um bis zu 4 Jahre, wenn die Kündigung eine besondere Härte für den Mieter darstellt (z.B. keine vergleichbare Wohnung findbar).'},
+  {term:'Schlichtungsbehörde',def:'Kantonales Gericht oder Mietamt. Vermittelt kostenlos zwischen Mieter und Vermieter. Voraussetzung für gerichtliche Klage im Mietrecht.'},
+  {term:'Retentionsrecht (Art. 268 OR)',def:'Bei Geschäftsräumen: Vermieter kann Mobiliar des Mieters zurückbehalten (als Sicherheit für ausstehende Mietzinsforderungen) bei Zahlungsverzug.'},
+];
+
+const matchingData=[
+  {term:'Obligation',def:'Schuldverhältnis mit Gläubiger (Anspruch) und Schuldner (Pflicht)'},
+  {term:'Art. 41 OR',def:'Verschuldenshaftung — Schaden, Widerrechtlichkeit, Kausalität, Verschulden'},
+  {term:'Art. 62 OR',def:'Ungerechtfertigte Bereicherung — Rückgabepflicht ohne Rechtsgrund'},
+  {term:'Mietzinsdepot',def:'Kaution des Mieters, max. 3 Monatsmieten, auf Sperrkonto (Art. 257e OR)'},
+  {term:'Missbräuchliche Kündigung',def:'Kündigung gegen Treu und Glauben — nichtig, Schutz bis 3 Jahre (Art. 271 OR)'},
+  {term:'Erstreckung',def:'Aufschub einer Kündigung bis zu 4 Jahre bei besonderer Härte (Art. 272 OR)'},
+  {term:'Qualifizierte Schriftlichkeit',def:'Kündigung durch Vermieter = amtlich bewilligtes Formular (Art. 266l OR)'},
+  {term:'Milde Kausalhaftung',def:'Haftung ohne Verschulden, Befreiung durch Sorgfaltsbeweis möglich (z.B. Tierhalter, Werkeigentümer)'},
+];
+
+const fitbData=[
+  {before:'Eine Obligation entsteht durch Vertrag, unerlaubte Handlung oder ',blank:'ungerechtfertigte Bereicherung',after:'.',answers:['ungerechtfertigte bereicherung','ungerechtfertigte Bereicherung','ungerechtfertigter bereicherung']},
+  {before:'Bei der Verschuldenshaftung nach Art. 41 OR sind 4 Voraussetzungen nötig: Schaden, Widerrechtlichkeit, Kausalzusammenhang und ',blank:'Verschulden',after:'.',answers:['verschulden','Verschulden']},
+  {before:'Von der milden Kausalhaftung kann sich der Schuldner befreien, wenn er beweist, dass er ',blank:'sorgfältig',after:' genug gehandelt hat.',answers:['sorgfältig','sorgfältig genug','die nötige Sorgfalt']},
+  {before:'Das Mietzinsdepot darf maximal ',blank:'drei',after:' Monatsmieten betragen (Art. 257e OR).',answers:['drei','3','drei (3)']},
+  {before:'Für Wohnungen beträgt die ordentliche Kündigungsfrist ',blank:'3 Monate',after:' (Art. 266c OR).',answers:['3 monate','3 Monate','drei monate','drei Monate']},
+  {before:'Der Vermieter muss die Kündigung mit einem amtlich bewilligten Formular verschicken — dies nennt man ',blank:'qualifizierte Schriftlichkeit',after:'.',answers:['qualifizierte schriftlichkeit','qualifizierte Schriftlichkeit']},
+  {before:'Eine missbräuchliche Kündigung ist ',blank:'nichtig',after:' — der Mieter geniesst Schutz bis zu 3 Jahre (Art. 271 OR).',answers:['nichtig']},
+  {before:'Die Erstreckung kann eine Kündigung um bis zu ',blank:'4 Jahre',after:' aufschieben (Art. 272 OR).',answers:['4 jahre','4 Jahre','vier Jahre','vier jahre']},
+  {before:'Für Geschäftsräume beträgt die ordentliche Kündigungsfrist ',blank:'6 Monate',after:' (Art. 266d OR).',answers:['6 monate','6 Monate','sechs monate','sechs Monate']},
+  {before:'Laufender Unterhalt (kleine Reparaturen bis ca. CHF 200) ist Pflicht des ',blank:'Mieters',after:' (Art. 259 OR).',answers:['mieters','Mieters','Mieter','mieter']},
+  {before:'Wer Rechte aus einer behaupteten Tatsache ableitet, muss diese Tatsache beweisen — dies nennt man ',blank:'Beweislast',after:' (Art. 8 ZGB).',answers:['beweislast','Beweislast']},
+  {before:'Die Schlichtungsbehörde vermittelt zwischen Mieter und Vermieter ',blank:'kostenlos',after:' und ist Voraussetzung für eine gerichtliche Klage.',answers:['kostenlos']},
+];
+
+const allQuizQuestions={
+  easy:[
+    {q:'Was ist eine Obligation?',opts:['Ein Grundbucheintrag','Ein Schuldverhältnis zwischen Gläubiger und Schuldner','Eine Art des Eigentumsrechts','Ein Staatsvertrag'],correct:1,topic:'Obligationen',explain:'Eine Obligation = Schuldverhältnis. Der Schuldner ist verpflichtet, der Gläubiger hat einen Anspruch.'},
+    {q:'Welche drei Entstehungsgründe von Obligationen kennt das OR?',opts:['Vertrag, Schenkung, Testament','Vertrag, unerlaubte Handlung, ungerechtfertigte Bereicherung','Vertrag, Gesetz, Gerichtsurteil','Kaufvertrag, Mietvertrag, Arbeitsvertrag'],correct:1,topic:'Obligationen',explain:'Die drei Entstehungsgründe gemäss OR: 1. Vertrag, 2. Unerlaubte Handlung, 3. Ungerechtfertigte Bereicherung.'},
+    {q:'Was bedeutet «dispositives Recht»?',opts:['Das Gesetz gilt zwingend, Abweichungen sind verboten','Das Gesetz gilt, aber Parteien dürfen davon abweichen','Abweichung nur zugunsten der schwächeren Partei erlaubt','Nur öffentliche Behörden dürfen entscheiden'],correct:1,topic:'Privatrecht',explain:'Dispositives Recht = die Parteien können im Vertrag abweichende Regelungen treffen. Das Gesetz dient nur als Auffangregel.'},
+    {q:'Wie viele Monatsmieten darf das Mietzinsdepot maximal betragen?',opts:['1','2','3','6'],correct:2,topic:'Mietrecht',explain:'Art. 257e OR: Das Mietzinsdepot darf maximal 3 Monatsmieten betragen und muss auf ein gesperrtes Konto (Sperrkonto) eingezahlt werden.'},
+    {q:'Welche Frist gilt für die ordentliche Kündigung einer Wohnung?',opts:['1 Monat','3 Monate','6 Monate','1 Jahr'],correct:1,topic:'Mietrecht',explain:'Art. 266c OR: Für Wohnungen gilt eine ordentliche Kündigungsfrist von 3 Monaten zum Ortsgebrauch (im Kanton AG: 31.3 / 30.6 / 30.9).'},
+    {q:'Was gilt für die Kündigung einer Wohnung durch den Vermieter?',opts:['Mündliche Kündigung genügt','Einfaches Schreiben reicht','Qualifizierte Schriftlichkeit = amtlich bewilligtes Formular','E-Mail ist ausreichend'],correct:2,topic:'Mietrecht',explain:'Art. 266l OR: Der Vermieter muss die Kündigung auf einem amtlich bewilligten Formular verschicken (qualifizierte Schriftlichkeit).'},
+    {q:'Was versteht man unter dem «Guten Glauben» (Art. 3 ZGB)?',opts:['Vertrauen in den Staat','Wer nicht weiss und nicht wissen muss, dass sein Recht nicht besteht, ist gutgläubig','Die Vermutung, dass alle Menschen ehrlich sind','Ein religiöses Prinzip im Recht'],correct:1,topic:'Privatrecht',explain:'Art. 3 ZGB: Guter Glaube = Unwissenheit, die nicht auf Fahrlässigkeit beruht. Das Gesetz schützt den Gutgläubigen.'},
+    {q:'Für welchen Unterhalt ist der Mieter zuständig?',opts:['Grosse Reparaturen (neue Heizung)','Ausserordentlicher Unterhalt','Laufender Unterhalt (Reinigung, kleine Reparaturen bis ~CHF 200)','Alle Reparaturen'],correct:2,topic:'Mietrecht',explain:'Art. 259 OR: Der Mieter ist für den laufenden Unterhalt zuständig (Reinigung, kleine Reparaturen bis ca. CHF 200). Grosse Reparaturen trägt der Vermieter.'},
+  ],
+  medium:[
+    {q:'Was ist der Unterschied zwischen milder und scharfer Kausalhaftung?',opts:['Beide sind identisch','Milde: Befreiung durch Sorgfaltsbeweis möglich; scharfe: keine Befreiung (Spezialgesetz)','Milde: nur für natürliche Personen; scharfe: nur für Unternehmen','Scharfe Kausalhaftung gibt es im OR nicht'],correct:1,topic:'Obligationen',explain:'Milde Kausalhaftung (z.B. Tierhalter, Werkeigentümer): Befreiung möglich durch Beweis, sorgfältig gehandelt zu haben. Scharfe Kausalhaftung (Motorfahrzeuge, Eisenbahn): Keine Befreiung — Spezialgesetz schreibt Haftung vor.'},
+    {q:'Mieter X hat seit 2 Monaten keinen Mietzins bezahlt. Welches Vorgehen ist korrekt?',opts:['Vermieter darf sofort fristlos kündigen','Vermieter setzt schriftliche Nachfrist von 30 Tagen, danach Kündigung auf 30 Tage Monatsende möglich','Vermieter muss zuerst die Schlichtungsbehörde einschalten','Vermieter darf das Schloss austauschen'],correct:1,topic:'Mietrecht',explain:'Art. 257d OR: Bei Zahlungsverzug muss der Vermieter eine schriftliche Nachfrist von 30 Tagen setzen. Zahlt der Mieter nicht: ausserordentliche Kündigung auf Monatsende (30 Tage Frist).'},
+    {q:'Was ist eine missbräuchliche Kündigung?',opts:['Kündigung ohne Angabe von Gründen','Kündigung per E-Mail','Kündigung, die gegen Treu und Glauben verstösst (z.B. nach Mängelrüge) — ist nichtig','Kündigung mit zu kurzer Frist'],correct:2,topic:'Mietrecht',explain:'Art. 271 OR: Eine missbräuchliche Kündigung liegt vor, wenn der Kündigungsgrund gegen Treu und Glauben (Art. 2 ZGB) verstösst. Rechtsfolge: Die Kündigung ist nichtig.'},
+    {q:'Was gilt bei der Erstreckung des Mietvertrags (Art. 272 OR)?',opts:['Der Mieter kann den Mietvertrag selbst verlängern','Eine rechtmässige Kündigung kann bei besonderer Härte bis zu 4 Jahre aufgeschoben werden','Die Kündigung wird rückgängig gemacht','Erstreckung gilt nur bei missbräuchlicher Kündigung'],correct:1,topic:'Mietrecht',explain:'Art. 272 OR: Erstreckung = Aufschub einer rechtmässigen Kündigung, wenn sie den Mieter besonders hart trifft (z.B. keine vergleichbare Wohnung findbar). Maximum: 4 Jahre.'},
+    {q:'Was versteht man unter «relativ zwingendem Recht» im Mietrecht?',opts:['Das Gesetz gilt absolut, keine Ausnahmen','Abweichung ist nur zugunsten des Mieters erlaubt, nicht zuungunsten','Vermieter und Mieter können alles frei vereinbaren','Nur der Staat kann abweichende Regeln schaffen'],correct:1,topic:'Privatrecht',explain:'Relativ zwingendes Recht: Parteien dürfen nur zugunsten der schwächeren Partei (im Mietrecht: des Mieters) vom Gesetz abweichen. Z.B. können Kündigungsfristen verlängert, nicht aber verkürzt werden.'},
+    {q:'Wann haftet ein Tierhalter nach Art. 56 OR?',opts:['Nur wenn er vorsätzlich handelt','Nur wenn sein Tier aggressiv ist','Als milde Kausalhaftung — immer, ausser er beweist, alle Sorgfalt angewendet zu haben','Nur wenn das Tier auf ihn zugelassen ist'],correct:2,topic:'Obligationen',explain:'Art. 56 OR = milde Kausalhaftung. Der Tierhalter haftet, wenn sein Tier einen Schaden angerichtet hat — ausser er kann beweisen, alle nach den Umständen gebotene Sorgfalt angewendet zu haben.'},
+    {q:'Für Geschäftsräume gilt eine ordentliche Kündigungsfrist von …',opts:['1 Monat','3 Monaten','6 Monaten','12 Monaten'],correct:2,topic:'Mietrecht',explain:'Art. 266d OR: Für Geschäftsräume beträgt die ordentliche Kündigungsfrist 6 Monate zum Ortsgebrauch oder alle 3 Monate seit Vertragsbeginn.'},
+  ],
+  hard:[
+    {q:'Thea erhält fälschlicherweise CHF 50 000 überwiesen. Sie gibt bereits CHF 5000 für eine Feier aus. Wie viel muss sie zurückzahlen?',opts:['Nur CHF 45 000 (der Rest ist verjährt)','CHF 50 000 — die ungerechtfertigte Bereicherung umfasst den Gesamtbetrag (Art. 62 OR)','Nichts, sie ist gutgläubig','CHF 5000, nur was noch vorhanden ist'],correct:1,topic:'Obligationen',explain:'Art. 62 OR: Bei ungerechtfertigter Bereicherung muss der gesamte Betrag zurückgegeben werden — unabhängig davon, ob das Geld schon ausgegeben wurde. Gutgläubigkeit schützt nicht vor Rückgabe.'},
+    {q:'Was ist der entscheidende Unterschied zwischen Verschuldenshaftung und milder Kausalhaftung?',opts:['Bei milder Kausal braucht man ein Spezialgesetz','Verschuldenshaftung setzt persönliches Verschulden voraus; milde Kausal haftet auch ohne Verschulden, ermöglicht aber den Befreiungsbeweis','Milde Kausal gilt nur für juristische Personen','Es gibt keinen Unterschied, beide erfordern Verschulden'],correct:1,topic:'Obligationen',explain:'Verschuldenshaftung (Art. 41 OR): Verschulden ist zwingend als Voraussetzung. Milde Kausalhaftung: Verschulden ist nicht nötig — aber der Haftende kann sich befreien, indem er sorgfältiges Verhalten nachweist.'},
+    {q:'Vermieter kündigt dem Mieter, weil er von seinem Recht Gebrauch macht, Mängel zu melden. Welche Rechtsfolge tritt ein?',opts:['Kündigung ist rechtmässig, da der Vermieter kündigen darf','Kündigung ist missbräuchlich (Art. 271 OR) — nichtig, Schutz bis 3 Jahre','Kündigung ist zulässig, aber Mietzinsreduktion möglich','Mieter muss sofort ausziehen, kann später Klage einreichen'],correct:1,topic:'Mietrecht',explain:'Kündigung nach Mängelrüge ist ein klassischer Fall der missbräuchlichen Kündigung (Art. 271 OR i.V.m. Art. 271a OR). Sie verstösst gegen Treu und Glauben (Art. 2 ZGB) → Kündigung ist nichtig.'},
+    {q:'Welche vier Voraussetzungen müssen für die Verschuldenshaftung (Art. 41 OR) kumulativ erfüllt sein?',opts:['Vertrag, Leistung, Gegenleistung, Schriftlichkeit','Schaden, Widerrechtlichkeit, Kausalzusammenhang, Verschulden','Schaden, Notlage, Vorsatz, Schadensminderung','Anspruch, Obligation, Richterurteil, Vollstreckung'],correct:1,topic:'Obligationen',explain:'Alle 4 Elemente müssen gleichzeitig vorliegen: (1) Schaden = Vermögensnachteil, (2) Widerrechtlichkeit = Rechtsverletzung, (3) Kausalzusammenhang = Schaden durch Verhalten, (4) Verschulden = Vorsatz oder Fahrlässigkeit.'},
+    {q:'Ein möbliertes Zimmer soll gekündigt werden. Was gilt für Frist und Termin?',opts:['3 Monate auf Ortsgebrauch (Art. 266c OR)','6 Monate auf Ortsgebrauch (Art. 266d OR)','2 Wochen, Termin jeden Monat seit Vertragsbeginn (Art. 266e OR)','1 Monat auf Monatsende (Art. 266b OR)'],correct:2,topic:'Mietrecht',explain:'Art. 266e OR: Für möblierte Zimmer und Einstellplätze gilt eine Kündigungsfrist von 2 Wochen, kündbar auf jeden Monat seit Vertragsbeginn.'},
+    {q:'Was ist das Retentionsrecht des Vermieters bei Geschäftsräumen?',opts:['Recht, den Mieter aus der Wohnung zu werfen','Recht, Mobiliar des Mieters zurückzubehalten als Sicherheit für ausstehende Mietzinsforderungen (Art. 268 OR)','Recht, den Mietvertrag einseitig zu verlängern','Recht, die Kaution einzubehalten ohne Grund'],correct:1,topic:'Mietrecht',explain:'Art. 268 OR: Retentionsrecht = Der Vermieter von Geschäftsräumen darf Mobiliar des Mieters zurückbehalten (nicht wegnehmen!), um seine Mietzinsforderungen zu sichern. Gilt nur bei Geschäftsräumen, nicht bei Wohnungen.'},
+  ]
+};
+
+const examQuestionsPool=[
+  {q:'Auf welchem Entstehungsgrund basiert folgende Situation: Kunde bezahlt eine Rechnung versehentlich zweimal.',opts:['Vertrag','Unerlaubte Handlung','Ungerechtfertigte Bereicherung','Gesetz'],correct:2,topic:'Obligationen',explain:'Art. 62 OR: Doppelzahlung ohne Rechtsgrund = ungerechtfertigte Bereicherung. Die Firma muss den doppelten Betrag zurückgeben.'},
+  {q:'Was bedeutet «Treu und Glauben» (Art. 2 ZGB) im Kontext der missbräuchlichen Kündigung?',opts:['Mieter muss dem Vermieter immer glauben','Kündigung darf keine Rache für rechtmässiges Verhalten des Mieters sein','Vermieter darf nur kündigen, wenn er guten Willen hat','Beide Parteien müssen fromm und ehrlich sein'],correct:1,topic:'Privatrecht',explain:'Art. 2 ZGB: Treu und Glauben verbietet Rechtsmissbrauch. Eine Kündigung, die darauf abzielt, den Mieter für rechtmässiges Verhalten zu bestrafen, verstösst gegen dieses Prinzip → missbräuchlich.'},
+  {q:'Wie lange dauert die ordentliche Kündigungsfrist für eine Mietwohnung?',opts:['1 Monat','6 Monate','3 Monate','2 Wochen'],correct:2,topic:'Mietrecht',explain:'Art. 266c OR: Für Wohnungen 3 Monate Frist. Im Kanton Aargau: Termin 31.3, 30.6, 30.9.'},
+  {q:'Ein Werkeigentümer haftet nach Art. 58 OR. Um welche Haftungsart handelt es sich?',opts:['Verschuldenshaftung','Milde Kausalhaftung','Scharfe Kausalhaftung','Vertragliche Haftung'],correct:1,topic:'Obligationen',explain:'Art. 58 OR (Werkeigentümerhaftung) ist eine milde Kausalhaftung: kein persönliches Verschulden nötig, aber Befreiung durch Nachweis sorgfältigen Verhaltens möglich.'},
+  {q:'Was ist die Rechtsfolge einer missbräuchlichen Kündigung?',opts:['Kündigung wird in eine ordentliche umgewandelt','Kündigung ist nichtig — Mietvertrag besteht fort','Mieter erhält Schadenersatz, muss aber ausziehen','Schlichtungsbehörde verlängert Mietvertrag automatisch'],correct:1,topic:'Mietrecht',explain:'Art. 271 OR: Die missbräuchliche Kündigung ist nichtig. Das Mietverhältnis besteht weiterhin. Schutz gilt bis zu 3 Jahre.'},
+  {q:'Wie hoch darf das Mietzinsdepot maximal sein?',opts:['1 Monatsmiete','2 Monatsmieten','3 Monatsmieten','6 Monatsmieten'],correct:2,topic:'Mietrecht',explain:'Art. 257e OR: Maximal 3 Monatsmieten, einzuzahlen auf ein gesperrtes Bankkonto (Sperrkonto).'},
+  {q:'Welche Form muss die Kündigung durch den Mieter haben?',opts:['Amtlich bewilligtes Formular (qualifizierte Schriftlichkeit)','Einfache Schriftlichkeit (normaler Brief genügt)','Mündliche Kündigung reicht','Einschreiben mit Empfangsbestätigung zwingend'],correct:1,topic:'Mietrecht',explain:'Art. 266l Abs. 1 OR: Der Mieter kündigt mit einfacher Schriftlichkeit (normaler Brief). Nur der Vermieter braucht das amtliche Formular (qualifizierte Schriftlichkeit).'},
+  {q:'Was bedeutet Erstreckung nach Art. 272 OR?',opts:['Verlängerung der Kündigungsfrist','Aufschub einer rechtmässigen Kündigung bei besonderer Härte (max. 4 Jahre)','Mieter kann selbst kündigen und sofort ausziehen','Vermieter muss Kündigung zurückziehen'],correct:1,topic:'Mietrecht',explain:'Art. 272 OR: Erstreckung = Aufschub einer rechtmässigen Kündigung, wenn sie den Mieter besonders trifft. Maximum 4 Jahre.'},
+  {q:'Ein Motorfahrzeughalter verursacht einen Unfall ohne persönliches Verschulden. Haftet er?',opts:['Nein, ohne Verschulden keine Haftung','Ja — scharfe Kausalhaftung (Spezialgesetz) — keine Befreiung möglich','Ja — milde Kausalhaftung — Befreiung durch Sorgfaltsbeweis','Nein, nur der Fahrzeugführer haftet'],correct:1,topic:'Obligationen',explain:'Motorfahrzeughalter unterliegen der scharfen Kausalhaftung nach SVG (Strassenverkehrsgesetz). Keine Befreiung möglich, auch ohne persönliches Verschulden.'},
+  {q:'Was besagt Art. 8 ZGB zur Beweislast?',opts:['Der Beklagte muss immer beweisen','Wer Rechte aus einer Tatsache ableitet, muss diese Tatsache beweisen','Der Richter trägt die Beweislast','Beweise sind nicht erforderlich wenn beide Parteien einig sind'],correct:1,topic:'Privatrecht',explain:'Art. 8 ZGB: «Wer aus einer behaupteten Tatsache Rechte ableitet, hat diese Tatsache zu beweisen.» Grundsatz: Actori incumbit probatio.'},
+  {q:'Welche Kündigungsfrist gilt für Geschäftsräume?',opts:['3 Monate','6 Monate','1 Jahr','2 Wochen'],correct:1,topic:'Mietrecht',explain:'Art. 266d OR: Für Geschäftsräume gilt eine ordentliche Kündigungsfrist von 6 Monaten.'},
+  {q:'Was müssen Mieter bei kleinen Reparaturen selbst bezahlen?',opts:['Nichts — immer Sache des Vermieters','Reparaturen bis ca. CHF 200 (laufender Unterhalt)','Alle Reparaturen bis CHF 500','Nur Schäden, die sie selbst verursacht haben'],correct:1,topic:'Mietrecht',explain:'Art. 259 OR: Laufender Unterhalt (Reinigung und kleine Reparaturen bis ca. CHF 200) ist Pflicht des Mieters.'},
+  {q:'Was ist ein Vorteil der Schlichtungsbehörde im Mietrecht?',opts:['Sie entscheidet sofort rechtskräftig ohne Möglichkeit der Anfechtung','Sie vermittelt kostenlos und ist niederschwellig — Voraussetzung für Gerichtsklage','Sie hat dieselben Befugnisse wie ein Gericht','Sie ist nur für den Vermieter zugänglich'],correct:1,topic:'Mietrecht',explain:'Schlichtungsbehörde: kantonales Gericht oder Mietamt · kostenlos · schnell · vermittelt · Voraussetzung für spätere gerichtliche Klage.'},
+  {q:'Welche der folgenden Situationen begründet eine Obligation aus «unerlaubter Handlung»?',opts:['Ein Mieter bezahlt die Miete nicht','Ein Hund beisst eine Passantin und verursacht Arztkosten','Jemand erhält irrtümlich eine Banküberweisung','Zwei Parteien schliessen einen Kaufvertrag ab'],correct:1,topic:'Obligationen',explain:'Art. 41 OR: Unerlaubte Handlung = jemand verursacht einem anderen widerrechtlich einen Schaden (Hundebiss). Entstehungsgrund der Obligation: Haftung auf Schadenersatz.'},
+  {q:'Welche Voraussetzungen müssen für einen gültigen Vertragsabschluss erfüllt sein?',opts:['Angebot, Annahme, schriftliche Form und Stempel','Einigung über Leistungen, Handlungsfähigkeit, richtige Form, zulässiger Inhalt','Nur mündliche Einigung und Handschlag','Notarielle Beurkundung immer erforderlich'],correct:1,topic:'Obligationen',explain:'4 Tatbestände für gültigen Vertrag: (1) Einigung über wesentliche Leistungen, (2) Handlungsfähigkeit, (3) richtige Form, (4) zulässiger Vertragsinhalt.'},
+];
+
+const glossaryData=[
+  {term:'Obligation',def:'Schuldverhältnis mit Gläubiger (Anspruch) und Schuldner (Pflicht). Entsteht durch Vertrag, unerlaubte Handlung oder ungerechtfertigte Bereicherung.',cat:'Obligationenrecht',catColor:'blue'},
+  {term:'Gläubiger',def:'Person, die einen Anspruch (eine Forderung) gegenüber dem Schuldner hat. Kann Erfüllung, Schadenersatz etc. verlangen.',cat:'Obligationenrecht',catColor:'blue'},
+  {term:'Schuldner',def:'Person, die einer Obligation (Pflicht/Leistung) gegenüber dem Gläubiger verpflichtet ist.',cat:'Obligationenrecht',catColor:'blue'},
+  {term:'Dispositives Recht',def:'Gesetzliche Regelung, von der Parteien durch Vereinbarung abweichen dürfen. Gilt nur, wenn nichts anderes vereinbart wurde.',cat:'Rechtssystematik',catColor:'accent'},
+  {term:'Relativ zwingendes Recht',def:'Abweichung vom Gesetz nur zugunsten der schwächeren Partei erlaubt. Typisch im Mietrecht: schützt den Mieter.',cat:'Rechtssystematik',catColor:'accent'},
+  {term:'Zwingendes Recht',def:'Keine Abweichung möglich, auch nicht einvernehmlich. Verstoss führt zur Nichtigkeit der Klausel.',cat:'Rechtssystematik',catColor:'accent'},
+  {term:'Treu und Glauben (Art. 2 ZGB)',def:'Grundsatz, dass Rechte nach Treu und Glauben ausgeübt werden müssen. Rechtsmissbrauch erhält keinen Schutz.',cat:'ZGB Einleitungsartikel',catColor:'purple'},
+  {term:'Guter Glaube (Art. 3 ZGB)',def:'Wer nicht weiss und nicht wissen muss, dass sein Handeln rechtswidrig ist, ist gutgläubig. Gesetz schützt den Gutgläubigen.',cat:'ZGB Einleitungsartikel',catColor:'purple'},
+  {term:'Beweislast (Art. 8 ZGB)',def:'Wer Rechte aus einer Tatsache ableitet, muss diese Tatsache beweisen. «Actori incumbit probatio.»',cat:'ZGB Einleitungsartikel',catColor:'purple'},
+  {term:'Verschuldenshaftung (Art. 41 OR)',def:'Haftung erfordert: Schaden + Widerrechtlichkeit + Kausalzusammenhang + Verschulden. Allgemeine deliktische Grundregel.',cat:'Haftpflichtrecht',catColor:'red'},
+  {term:'Milde Kausalhaftung',def:'Haftung ohne persönliches Verschulden aufgrund besonderer Verantwortung. Befreiung durch Sorgfaltsbeweis möglich. Bsp: Tierhalter, Werkeigentümer, Eltern.',cat:'Haftpflichtrecht',catColor:'red'},
+  {term:'Scharfe Kausalhaftung',def:'Haftung durch Spezialgesetz — auch ohne Verschulden. Keine Befreiung möglich. Bsp: Motorfahrzeuge (SVG), Eisenbahn, Atomkraftwerke.',cat:'Haftpflichtrecht',catColor:'red'},
+  {term:'Tierhalterhaftung (Art. 56 OR)',def:'Milde Kausalhaftung. Tierhalter haftet für Schäden seines Tieres — ausser er beweist, alle zumutbare Sorgfalt angewendet zu haben.',cat:'Haftpflichtrecht',catColor:'red'},
+  {term:'Werkeigentümerhaftung (Art. 58 OR)',def:'Milde Kausalhaftung. Eigentümer eines Bauwerks oder Werkes haftet für Schäden durch mangelhafte Anlage oder Unterhalt (z.B. Eiszapfen, Geländer).',cat:'Haftpflichtrecht',catColor:'red'},
+  {term:'Ungerechtfertigte Bereicherung (Art. 62 OR)',def:'Wer ohne Rechtsgrund auf Kosten eines anderen bereichert wird, muss die Leistung zurückgeben — auch wenn er sie schon ausgegeben hat.',cat:'Obligationenrecht',catColor:'blue'},
+  {term:'Mietvertrag (Art. 253 OR)',def:'Vermieter lässt Mieter eine Sache zum Gebrauch. Mieter zahlt Mietzins. Formfrei (Schriftlichkeit in Praxis üblich). Für Wohn-/Geschäftsräume viele Spezialregeln.',cat:'Mietrecht',catColor:'green'},
+  {term:'Mietzinsdepot (Art. 257e OR)',def:'Kaution, die der Mieter dem Vermieter geben muss. Maximum: 3 Monatsmieten. Muss auf ein gesperrtes Bankkonto eingezahlt werden.',cat:'Mietrecht',catColor:'green'},
+  {term:'Laufender Unterhalt (Art. 259 OR)',def:'Kleine Reparaturen (~CHF 200) und Reinigung: Pflicht des Mieters. Grosse Reparaturen (ausserordentlicher Unterhalt): Pflicht des Vermieters.',cat:'Mietrecht',catColor:'green'},
+  {term:'Ordentliche Kündigung',def:'Kündigung zum gesetzlichen oder vereinbarten Termin mit Einhaltung der vorgeschriebenen Frist. Für Wohnungen: 3 Monate (Art. 266c OR).',cat:'Mietrecht',catColor:'green'},
+  {term:'Ausserordentliche Kündigung',def:'Kündigung aus wichtigem Grund mit kürzerer Frist oder sogar fristlos. Gründe: Ersatzmieter, Tod des Mieters, Konkurs, wichtige Gründe (Art. 266g OR).',cat:'Mietrecht',catColor:'green'},
+  {term:'Qualifizierte Schriftlichkeit',def:'Besondere Formvorschrift: Kündigung des Vermieters muss auf einem amtlich bewilligten Formular erfolgen. Einfacher Brief genügt nicht (Art. 266l OR).',cat:'Mietrecht',catColor:'amber'},
+  {term:'Missbräuchliche Kündigung (Art. 271 OR)',def:'Kündigung, die gegen Treu und Glauben verstösst (z.B. nach Mängelrüge). Ist nichtig. Mieter-Schutz bis 3 Jahre. Anfechtung innerhalb 30 Tage.',cat:'Mietrecht',catColor:'amber'},
+  {term:'Erstreckung (Art. 272 OR)',def:'Aufschub einer rechtmässigen Kündigung um bis zu 4 Jahre bei besonderer Härte für den Mieter (z.B. keine vergleichbare Wohnung findbar).',cat:'Mietrecht',catColor:'amber'},
+  {term:'Schlichtungsbehörde',def:'Kantonales Gericht oder Mietamt. Vermittelt kostenlos und schnell zwischen Mieter und Vermieter. Voraussetzung für gerichtliche Klage.',cat:'Mietrecht',catColor:'amber'},
+  {term:'Retentionsrecht (Art. 268 OR)',def:'Recht des Vermieters von Geschäftsräumen, Mobiliar des Mieters zurückzubehalten (als Sicherheit für Mietzinsschulden) bei Zahlungsverzug.',cat:'Mietrecht',catColor:'amber'},
+  {term:'Familienwohnung',def:'Wohnung der Familie. Besonderer Schutz: Mieter kann nur mit Einverständnis des Ehegatten kündigen (Art. 266m OR). Vermieter muss beiden Ehegatten separat kündigen.',cat:'Mietrecht',catColor:'purple'},
+  {term:'Betreibungsauszug',def:'Offizielles Dokument, das zeigt, ob jemand Schuldbetreibungen hatte. Wird oft bei Wohnungsbewerbungen verlangt.',cat:'Mietrecht',catColor:'green'},
+  {term:'Wohnungsübergabeprotokoll',def:'Schriftliches Dokument, das den Zustand der Wohnung bei Übergabe festhält. Wichtig zur Klärung von Mängeln. Vermieter muss es unterschrieben abgeben (Art. 256a OR).',cat:'Mietrecht',catColor:'green'},
+  {term:'Pachtvertrag',def:'Gebrauchsüberlassung + wirtschaftliche Nutzung (z.B. ganzer Betrieb wie Restaurant) gegen Pachtzins. Unterschied zum Mietvertrag: Es wird ein Betrieb, nicht nur eine Sache, überlassen.',cat:'Vertragsarten',catColor:'blue'},
+  {term:'Leasingvertrag',def:'Befristete Gebrauchsüberlassung einer Sache (z.B. Fahrzeug) gegen Leasingzins. Qualifizierte Schriftlichkeit erforderlich. Leasingnehmer trägt vollständigen Unterhalt. Bei Konsumgüterleasing: Widerrufsrecht 14 Tage.',cat:'Vertragsarten',catColor:'blue'},
+];
+
+// ═══════════════════════════════════════════════
+// ENGINE
+// ═══════════════════════════════════════════════
+
+let currentPage='landing',crashIndex=0,crashVisited=new Set([0]);
+let fcCards=[],fcIndex=0,fcFlipped=false,fcGoodCount=0;
+let matchState={},dragItem=null;
+let quizDifficulty='easy',quizQuestions=[],quizIndex=0,quizScore=0;
+let quizHistory=JSON.parse(localStorage.getItem('privrecht_quiz_history')||'[]');
+let examList=[],examIndex=0,examUserAnswers=[],examTimer=null,examSeconds=900;
+let progressState={standard:{},full:{}};
+const pageNames={landing:'Startseite',crash:'Crash Course',standard:'Standard',full:'Vollständig',flashcards:'Karteikarten',matching:'Zuordnung',fitb:'Lückentext',krechner:'Kündigungsrechner',quiz:'Quiz',exam:'Prüfungssimulation',glossary:'Glossar'};
+
+function showPage(id,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  (navEl||document.querySelector(`.sidebar-item[data-nav="${id}"]`))?.classList.add('active');
+  document.getElementById('breadcrumb-current').textContent=pageNames[id]||id;
+  currentPage=id;window.scrollTo({top:0,behavior:'smooth'});
+  if(window.innerWidth<=768)document.body.classList.remove('sidebar-mobile-open');
+  if(id==='crash')initCrash();
+  if(id==='standard')initSummary('standard',standardCards);
+  if(id==='full')initSummary('full',fullCards);
+  if(id==='flashcards')initFlashcards();
+  if(id==='matching')initMatching();
+  if(id==='fitb')initFitb();
+  if(id==='quiz')renderQuizHistory();
+  if(id==='glossary')renderGlossary();
+  if(id==='krechner')initKrechner();
+}
+function toggleSidebar(){document.body.classList.toggle('sidebar-collapsed')}
+function toggleSidebarMobile(){window.innerWidth<=768?document.body.classList.toggle('sidebar-mobile-open'):toggleSidebar()}
+function toggleDark(){document.documentElement.toggleAttribute('data-dark')}
+window.addEventListener('scroll',()=>document.getElementById('btt').classList.toggle('visible',window.scrollY>300));
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.key==='d'||e.key==='D')toggleDark();
+  if(e.key==='Escape')showPage('landing',null);
+  if(currentPage==='flashcards'&&e.key===' '){e.preventDefault();flipCard()}
+  if(currentPage==='crash'){if(e.key==='ArrowRight')crashNext();if(e.key==='ArrowLeft')crashPrev()}
+});
+
+// CRASH
+function initCrash(){crashIndex=0;crashVisited=new Set([0]);renderCrashSlide()}
+function renderCrashSlide(){
+  const s=crashSlides[crashIndex];
+  document.getElementById('crash-cur').textContent=crashIndex+1;
+  document.getElementById('crash-total-slides').textContent=crashSlides.length;
+  document.getElementById('crash-prev-btn').disabled=crashIndex===0;
+  document.getElementById('crash-next-btn').textContent=crashIndex===crashSlides.length-1?'Fertig ✓':'Weiter →';
+  document.getElementById('crash-slide-container').innerHTML=`<div class="crash-slide"><div class="crash-slide-eyebrow">${s.eyebrow}</div><div class="crash-slide-title">${s.title}</div><div class="crash-slide-body"><ul>${s.bullets.map(b=>`<li>${b}</li>`).join('')}</ul></div></div>`;
+  const dotsEl=document.getElementById('crash-dots');dotsEl.innerHTML='';
+  crashSlides.forEach((_,i)=>{const d=document.createElement('div');d.className='crash-dot'+(i===crashIndex?' active':crashVisited.has(i)?' done':'');d.onclick=()=>{crashIndex=i;crashVisited.add(i);renderCrashSlide()};dotsEl.appendChild(d)});
+}
+function crashNext(){if(crashIndex<crashSlides.length-1){crashIndex++;crashVisited.add(crashIndex);renderCrashSlide()}else showPage('quiz',null)}
+function crashPrev(){if(crashIndex>0){crashIndex--;renderCrashSlide()}}
+
+// SUMMARY
+function initSummary(mode,cards){
+  const grid=document.getElementById(mode+'-grid');
+  if(grid.children.length>0)return;
+  progressState[mode]={};
+  cards.forEach((c,i)=>{
+    const card=document.createElement('div');
+    card.className='topic-card'+(i===0?' open':'');card.id=mode+'-card-'+i;
+    card.innerHTML=`<div class="topic-card-header" onclick="toggleCard(this.parentElement)"><span class="topic-emoji">${c.emoji}</span><span class="topic-card-title">${c.title}</span><span class="topic-card-meta">${c.meta}</span><div class="topic-card-check" onclick="event.stopPropagation();checkCard('${mode}',${i},${cards.length})"><svg viewBox="0 0 24 24" fill="none" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><svg class="topic-card-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="topic-card-body">${c.bodyHtml}</div>`;
+    grid.appendChild(card);
+  });
+  document.getElementById(mode+'-prog-txt').textContent='0 / '+cards.length;
+}
+function toggleCard(card){card.classList.toggle('open')}
+function checkCard(mode,idx,total){
+  const el=document.getElementById(mode+'-card-'+idx);if(!el)return;
+  el.classList.contains('checked')?(el.classList.remove('checked'),progressState[mode][idx]=false):(el.classList.add('checked'),progressState[mode][idx]=true);
+  const count=Object.values(progressState[mode]).filter(v=>v).length;
+  const pct=Math.round(count/total*100);
+  document.getElementById(mode+'-prog').style.width=pct+'%';
+  document.getElementById(mode+'-prog-txt').textContent=count+' / '+total;
+}
+
+// FLASHCARDS
+function initFlashcards(){
+  fcCards=shuffle([...flashcardsData]);fcIndex=0;fcFlipped=false;fcGoodCount=0;
+  document.getElementById('fc-done-wrap').style.display='none';
+  document.getElementById('fc-main-wrap').style.display='block';
+  document.getElementById('fc-count-good').textContent='0';
+  document.getElementById('fc-remaining').textContent=fcCards.length;
+  renderFcCard();
+}
+function renderFcCard(){
+  if(fcCards.length===0){document.getElementById('fc-main-wrap').style.display='none';document.getElementById('fc-done-wrap').style.display='block';launchConfetti();return}
+  const c=fcCards[fcIndex%fcCards.length];
+  document.getElementById('fc-term').textContent=c.term;
+  document.getElementById('fc-def').textContent=c.def;
+  document.getElementById('fc-current').textContent=(fcIndex%fcCards.length)+1;
+  document.getElementById('fc-total').textContent=fcCards.length;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('conf-row').style.display='none';fcFlipped=false;
+}
+function flipCard(){fcFlipped=!fcFlipped;document.getElementById('flashcard').classList.toggle('flipped',fcFlipped);document.getElementById('conf-row').style.display=fcFlipped?'flex':'none'}
+function rateCard(rating){
+  const ri=fcIndex%fcCards.length;
+  if(rating==='good'){fcCards.splice(ri,1);fcGoodCount++;document.getElementById('fc-count-good').textContent=fcGoodCount;document.getElementById('fc-remaining').textContent=fcCards.length;if(fcIndex>=fcCards.length&&fcCards.length>0)fcIndex=0}
+  else{const card=fcCards.splice(ri,1)[0];fcCards.push(card);if(ri<fcCards.length)fcIndex=ri;else fcIndex=0}
+  renderFcCard();
+}
+
+// MATCHING
+function initMatching(){
+  const pairs=shuffle([...matchingData]);
+  matchState={pairs,placements:{},termOrder:shuffle(pairs.map(d=>d.term)),defOrder:shuffle(pairs.map(d=>d.def))};
+  document.getElementById('matching-result').style.display='none';renderMatchingUI();
+}
+function renderMatchingUI(){
+  const tc=document.getElementById('match-terms');const dc=document.getElementById('match-defs');tc.innerHTML='';dc.innerHTML='';
+  matchState.termOrder.forEach(term=>{
+    if(Object.keys(matchState.placements).includes(term))return;
+    const el=document.createElement('div');el.className='match-item';el.draggable=true;el.textContent=term;el.dataset.term=term;
+    el.addEventListener('dragstart',()=>{dragItem=term;el.classList.add('dragging')});
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+    tc.appendChild(el);
+  });
+  if(tc.children.length===0)tc.innerHTML='<div style="color:var(--text3);font-size:0.82rem;padding:10px;text-align:center">Alle platziert ✓</div>';
+  matchState.defOrder.forEach(def=>{
+    const zone=document.createElement('div');zone.className='drop-zone';zone.dataset.def=def;
+    const assigned=Object.keys(matchState.placements).find(k=>matchState.placements[k]===def);
+    if(assigned){zone.classList.add('filled');const safeA=assigned.replace(/'/g,"\\'");zone.innerHTML=`<span class="placed-label">${assigned}</span>${def}<button class="remove-placement" onclick="removePlacement('${safeA}')">✕</button>`}
+    else{zone.textContent=def;zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over')});zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));zone.addEventListener('drop',()=>{zone.classList.remove('drag-over');if(!dragItem)return;const ex=Object.keys(matchState.placements).find(k=>matchState.placements[k]===def);if(ex)delete matchState.placements[ex];matchState.placements[dragItem]=def;renderMatchingUI()})}
+    dc.appendChild(zone);
+  });
+}
+function removePlacement(term){delete matchState.placements[term];renderMatchingUI();document.getElementById('matching-result').style.display='none'}
+function checkMatching(){
+  let correct=0;matchState.pairs.forEach(p=>{if(matchState.placements[p.term]===p.def)correct++});
+  const total=matchState.pairs.length;const placed=Object.keys(matchState.placements).length;
+  const result=document.getElementById('matching-result');result.style.display='block';
+  if(placed<total){result.style.cssText='background:var(--amber-bg);color:var(--amber);display:block;font-size:0.82rem;margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm)';result.textContent=`Noch ${total-placed} Begriff(e) nicht platziert.`;return}
+  const pct=Math.round(correct/total*100);
+  result.style.cssText=`background:${pct===100?'var(--green-bg)':pct>=50?'var(--amber-bg)':'var(--red-bg)'};color:${pct===100?'var(--green)':pct>=50?'var(--amber)':'var(--red)'};display:block;font-size:0.82rem;margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm)`;
+  result.textContent=`${correct} von ${total} richtig (${pct}%)${pct===100?' — Perfekt! 🎉':''}`;
+  if(pct===100)launchConfetti();
+}
+function resetMatching(){initMatching()}
+
+// FITB
+function initFitb(){
+  const container=document.getElementById('fitb-container');container.innerHTML='';
+  fitbData.forEach((s,i)=>{
+    const div=document.createElement('div');div.className='fitb-block';
+    div.innerHTML=`<span>${s.before}</span><input type="text" class="fitb-input" id="fitb-${i}" placeholder="?" autocomplete="off"/><span>${s.after}</span>`;
+    container.appendChild(div);
+    // Attach event handlers via JS (not inline) to avoid null reference bugs
+    const inp=div.querySelector(`#fitb-${i}`);
+    if(inp){inp.addEventListener('keydown',e=>{if(e.key==='Enter')checkFitb()})}
+  });
+}
+function checkFitb(){fitbData.forEach((s,i)=>{const inp=document.getElementById('fitb-'+i);if(!inp)return;const val=inp.value.trim().toLowerCase();const correct=s.answers.some(a=>val===a.toLowerCase());inp.classList.remove('correct','wrong');inp.classList.add(correct?'correct':'wrong')})}
+function showFitbAnswers(){fitbData.forEach((s,i)=>{const inp=document.getElementById('fitb-'+i);if(inp){inp.value=s.blank;inp.classList.remove('wrong');inp.classList.add('correct')}})}
+function resetFitb(){fitbData.forEach((_,i)=>{const inp=document.getElementById('fitb-'+i);if(inp){inp.value='';inp.classList.remove('correct','wrong')}})}
+
+// KÜNDIGUNGSRECHNER
+function initKrechner(){
+  const today=new Date();
+  const fmt=d=>d.toISOString().split('T')[0];
+  document.getElementById('kr-date').value=fmt(today);
+  document.getElementById('kr-start').value=fmt(new Date(today.getFullYear()-1,today.getMonth(),today.getDate()));
+  krechnerCalc();
+}
+function krechnerCalc(){
+  const type=document.getElementById('kr-type')?.value;
+  const dateVal=document.getElementById('kr-date')?.value;
+  const startVal=document.getElementById('kr-start')?.value;
+  const resDiv=document.getElementById('kr-result');
+  const infoDiv=document.getElementById('kr-info');
+  if(!dateVal||!type){if(resDiv)resDiv.style.display='none';return}
+
+  const noticeDate=new Date(dateVal);
+  const contractStart=startVal?new Date(startVal):null;
+
+  let terminDate,fristText,artText,info='';
+
+  if(type==='wohnung'){
+    // 3 Monate vor ordentlichem Termin (31.3, 30.6, 30.9 in AG)
+    const agTermins=[
+      new Date(noticeDate.getFullYear(),2,31), // 31. März
+      new Date(noticeDate.getFullYear(),5,30), // 30. Juni
+      new Date(noticeDate.getFullYear(),8,30), // 30. September
+      new Date(noticeDate.getFullYear()+1,2,31),
+      new Date(noticeDate.getFullYear()+1,5,30),
+      new Date(noticeDate.getFullYear()+1,8,30),
+    ];
+    // Frühester Termin: Kündigungsdatum + 3 Monate
+    const earliest=new Date(noticeDate);
+    earliest.setMonth(earliest.getMonth()+3);
+    terminDate=agTermins.find(t=>t>=earliest)||agTermins[agTermins.length-1];
+    fristText='3 Monate';artText='Art. 266c OR';
+    info='Kt. Aargau: offizielle Umzugstermine sind der 31.3., 30.6. und 30.9.';
+  } else if(type==='geschaeft'){
+    const earliest=new Date(noticeDate);
+    earliest.setMonth(earliest.getMonth()+6);
+    // Termin: Ortsgebrauch — naechstes Quartal
+    const m=earliest.getMonth();
+    const nextQ=m<2?new Date(earliest.getFullYear(),2,31):m<5?new Date(earliest.getFullYear(),5,30):m<8?new Date(earliest.getFullYear(),8,30):new Date(earliest.getFullYear()+1,2,31);
+    terminDate=nextQ>=earliest?nextQ:new Date(earliest.getFullYear()+1,2,31);
+    fristText='6 Monate';artText='Art. 266d OR';
+    info='Für Geschäftsräume gilt der Ortsgebrauch — nächster Quartalsabschluss nach Fristablauf.';
+  } else if(type==='zimmer'){
+    // 2 Wochen, Termin: nächster Monatserster
+    const earliest=new Date(noticeDate);
+    earliest.setDate(earliest.getDate()+14);
+    terminDate=new Date(earliest.getFullYear(),earliest.getMonth()+1,1);
+    if(contractStart){
+      // Genauer: Termin entspricht Monatstag des Vertragsbeginns
+      const startDay=contractStart.getDate();
+      const t=new Date(earliest.getFullYear(),earliest.getMonth(),startDay);
+      terminDate=t>=earliest?t:new Date(earliest.getFullYear(),earliest.getMonth()+1,startDay);
+    }
+    fristText='2 Wochen';artText='Art. 266e OR';
+    info='Kündbar auf jeden Monat seit Vertragsbeginn.';
+  } else {
+    // Bewegliche Sachen: 3 Tage, beliebiger Termin
+    const earliest=new Date(noticeDate);
+    earliest.setDate(earliest.getDate()+3);
+    terminDate=earliest;
+    fristText='3 Tage';artText='Art. 266f OR';
+    info='Beliebiger Kündigungstermin — 3 Tage nach Kündigung frühestens.';
+  }
+
+  const opts={day:'2-digit',month:'long',year:'numeric'};
+  document.getElementById('kr-result-date').textContent=terminDate.toLocaleDateString('de-CH',opts);
+  document.getElementById('kr-result-sub').textContent=`Frist: ${fristText} · ${artText}`;
+  resDiv.style.display='block';
+  if(info){infoDiv.textContent='ℹ️ '+info;infoDiv.style.display='block'}else{infoDiv.style.display='none'}
+}
+
+// QUIZ
+function setDifficulty(diff,btn){quizDifficulty=diff;document.querySelectorAll('.diff-btn').forEach(b=>b.className='diff-btn');btn.classList.add('active-'+diff)}
+function startQuiz(){
+  const pool=shuffle([...allQuizQuestions[quizDifficulty]]);quizQuestions=pool.slice(0,Math.min(pool.length,10));
+  quizIndex=0;quizScore=0;
+  document.getElementById('quiz-setup').style.display='none';document.getElementById('quiz-run').style.display='block';document.getElementById('quiz-result').style.display='none';
+  document.getElementById('q-total').textContent=quizQuestions.length;renderQuestion();
+}
+function renderQuestion(){
+  const q=quizQuestions[quizIndex];
+  document.getElementById('q-num').textContent=quizIndex+1;
+  document.getElementById('q-label').textContent=`Frage ${quizIndex+1} — ${q.topic}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-explain').className='quiz-explain';
+  document.getElementById('quiz-next-btn').style.display='none';
+  document.getElementById('quiz-prog-bar').style.width=(quizIndex/quizQuestions.length*100)+'%';
+  const opts=document.getElementById('q-options');opts.innerHTML='';
+  const letters=['A','B','C','D'];
+  const shuffledOpts=shuffle(q.opts.map((t,i)=>({text:t,isCorrect:i===q.correct})));
+  shuffledOpts.forEach((opt,i)=>{
+    const btn=document.createElement('button');btn.className='quiz-option';
+    btn.innerHTML=`<span class="quiz-opt-letter">${letters[i]}</span>${opt.text}`;
+    btn.onclick=()=>{
+      opts.querySelectorAll('.quiz-option').forEach(b=>b.onclick=null);
+      if(opt.isCorrect){btn.classList.add('correct');quizScore++}
+      else{btn.classList.add('wrong');shuffledOpts.forEach((o,j)=>{if(o.isCorrect)opts.children[j]?.classList.add('reveal-correct')})}
+      document.getElementById('q-explain').textContent=q.explain;document.getElementById('q-explain').classList.add('visible');
+      document.getElementById('quiz-next-btn').style.display='inline-flex';
+    };
+    opts.appendChild(btn);
+  });
+}
+function nextQuestion(){quizIndex++;quizIndex>=quizQuestions.length?endQuiz():renderQuestion()}
+function endQuiz(){
+  document.getElementById('quiz-run').style.display='none';document.getElementById('quiz-result').style.display='block';
+  const pct=quizScore/quizQuestions.length;const grade=calcGrade(pct);
+  const ring=document.getElementById('result-ring');ring.className='quiz-score-ring '+(pct>=0.75?'good':pct>=0.5?'ok':'low');
+  document.getElementById('result-score').textContent=`${quizScore}/${quizQuestions.length}`;
+  document.getElementById('result-grade').textContent=`Note: ~${grade}`;
+  document.getElementById('result-sub').textContent=pct>=0.8?'Ausgezeichnet! 🌟':pct>=0.6?'Gut — noch etwas üben!':'Mehr Wiederholung empfohlen.';
+  quizHistory.unshift({score:quizScore,total:quizQuestions.length,diff:quizDifficulty,grade,date:new Date().toLocaleDateString('de-CH')});
+  quizHistory=quizHistory.slice(0,5);localStorage.setItem('privrecht_quiz_history',JSON.stringify(quizHistory));
+  if(pct>=0.7)launchConfetti();
+}
+function showQuizSetup(){document.getElementById('quiz-setup').style.display='block';document.getElementById('quiz-run').style.display='none';document.getElementById('quiz-result').style.display='none';renderQuizHistory()}
+function abortQuiz(){showQuizSetup()}
+function renderQuizHistory(){
+  const list=document.getElementById('history-list');if(!list)return;
+  if(!quizHistory.length){list.innerHTML='<div class="empty-state">Noch keine Versuche.</div>';return}
+  list.innerHTML='';
+  quizHistory.forEach(h=>{const pct=h.score/h.total;const cls=pct>=0.75?'good':pct>=0.5?'ok':'low';const diff={easy:'Leicht',medium:'Mittel',hard:'Schwer'}[h.diff]||h.diff;const div=document.createElement('div');div.className='history-item';div.innerHTML=`<span class="history-score-pill ${cls}">${h.score}/${h.total}</span><span>Note ~${h.grade}</span><span style="margin-left:auto;color:var(--text3)">${diff} · ${h.date}</span>`;list.appendChild(div)});
+}
+
+// EXAM
+function startExam(){
+  examList=shuffle([...examQuestionsPool]).slice(0,15);examIndex=0;
+  examUserAnswers=new Array(examList.length).fill(null);
+  examSeconds=900;
+  document.getElementById('exam-setup-view').style.display='none';
+  document.getElementById('exam-run-view').style.display='block';
+  document.getElementById('exam-result-view').style.display='none';
+  document.getElementById('exam-q-total').textContent=examList.length;
+  startExamTimer();renderExamQuestion();
+}
+function startExamTimer(){
+  if(examTimer)clearInterval(examTimer);
+  examTimer=setInterval(()=>{
+    examSeconds--;
+    const m=Math.floor(examSeconds/60).toString().padStart(2,'0');const s=(examSeconds%60).toString().padStart(2,'0');
+    const el=document.getElementById('exam-timer');
+    if(el){el.textContent=`${m}:${s}`;if(examSeconds<=60)el.classList.add('urgent')}
+    if(examSeconds<=0){clearInterval(examTimer);endExam()}
+  },1000);
+}
+function renderExamQuestion(){
+  const q=examList[examIndex];
+  document.getElementById('exam-q-num').textContent=examIndex+1;
+  document.getElementById('exam-q-label').textContent=`Aufgabe ${examIndex+1} von ${examList.length} — ${q.topic}`;
+  document.getElementById('exam-q-text').textContent=q.q;
+  document.getElementById('exam-prog-bar').style.width=(examIndex/examList.length*100)+'%';
+  const nb=document.getElementById('exam-next-btn');if(nb)nb.style.display='none';
+  const optsEl=document.getElementById('exam-q-options');optsEl.innerHTML='';
+  const letters=['A','B','C','D'];
+  const shuffledOpts=shuffle(q.opts.map((t,i)=>({text:t,isCorrect:i===q.correct})));
+  examList[examIndex]._shuffled=shuffledOpts;
+  shuffledOpts.forEach((opt,i)=>{
+    const btn=document.createElement('button');btn.className='quiz-option';
+    btn.innerHTML=`<span class="quiz-opt-letter">${letters[i]}</span>${opt.text}`;
+    btn.onclick=()=>{
+      optsEl.querySelectorAll('.quiz-option').forEach(b=>b.classList.remove('selected-exam'));
+      btn.classList.add('selected-exam');
+      examUserAnswers[examIndex]={selected:opt.text,isCorrect:opt.isCorrect,correctText:q.opts[q.correct]};
+      const nb2=document.getElementById('exam-next-btn');if(nb2)nb2.style.display='inline-flex';
+    };
+    optsEl.appendChild(btn);
+  });
+}
+function nextExamQuestion(){examIndex++;if(examIndex>=examList.length)endExam();else renderExamQuestion()}
+function endExam(){
+  clearInterval(examTimer);
+  document.getElementById('exam-run-view').style.display='none';document.getElementById('exam-result-view').style.display='block';
+  let correct=0;const corrections=[];
+  examList.forEach((q,i)=>{
+    const ua=examUserAnswers[i];const wasCorrect=ua?.isCorrect||false;
+    if(wasCorrect)correct++;
+    corrections.push({q,wasCorrect,yourText:ua?.selected||'Keine Antwort',correctText:q.opts[q.correct]});
+  });
+  const pct=correct/examList.length;const grade=calcGrade(pct);
+  const ring=document.getElementById('exam-result-ring');ring.className='quiz-score-ring '+(pct>=0.75?'good':pct>=0.5?'ok':'low');
+  document.getElementById('exam-result-score').textContent=`${correct}/${examList.length}`;
+  document.getElementById('exam-result-grade').textContent=`Geschätzte Note: ~${grade}`;
+  document.getElementById('exam-result-sub').textContent=pct>=0.8?'Sehr gut! 🌟':pct>=0.6?'Auf dem richtigen Weg!':'Zusammenfassungen nochmals lesen.';
+  const corrList=document.getElementById('exam-correction-list');corrList.innerHTML='';
+  corrections.forEach((item,idx)=>{
+    const div=document.createElement('div');div.className='exam-correction-item '+(item.wasCorrect?'correct-item':'wrong-item');
+    div.innerHTML=`<div class="correction-q-text">${idx+1}. ${item.q.q}</div><div class="correction-your ${item.wasCorrect?'was-correct':'was-wrong'}">${item.wasCorrect?'✓':'✗'} Deine Antwort: <strong>${item.yourText}</strong></div>${!item.wasCorrect?`<div class="correction-answer">✓ Richtige Antwort: <strong>${item.correctText}</strong></div>`:''}<div class="correction-explain">${item.q.explain||''}</div>`;
+    corrList.appendChild(div);
+  });
+  if(pct>=0.7)launchConfetti();
+}
+function resetExam(){
+  clearInterval(examTimer);
+  document.getElementById('exam-setup-view').style.display='block';
+  document.getElementById('exam-run-view').style.display='none';
+  document.getElementById('exam-result-view').style.display='none';
+  const t=document.getElementById('exam-timer');if(t){t.textContent='15:00';t.classList.remove('urgent')}
+}
+
+// GLOSSARY
+function renderGlossary(filter=''){
+  const grid=document.getElementById('glossary-grid');grid.innerHTML='';
+  const catColorMap={accent:'var(--accent-bg)',red:'var(--red-bg)',blue:'var(--blue-bg)',green:'var(--green-bg)',amber:'var(--amber-bg)',purple:'var(--purple-bg)'};
+  const catTextMap={accent:'var(--accent)',red:'var(--red)',blue:'var(--blue)',green:'var(--green)',amber:'var(--amber)',purple:'var(--purple)'};
+  const filtered=glossaryData.filter(g=>!filter||g.term.toLowerCase().includes(filter.toLowerCase())||g.def.toLowerCase().includes(filter.toLowerCase()));
+  filtered.forEach(g=>{
+    const card=document.createElement('div');card.className='glossary-card';
+    card.innerHTML=`<div class="glossary-term">${g.term}</div><div class="glossary-def">${g.def}</div><span class="glossary-tag" style="background:${catColorMap[g.catColor]||'var(--bg2)'};color:${catTextMap[g.catColor]||'var(--text2)'}">${g.cat}</span>`;
+    grid.appendChild(card);
+  });
+  if(!filtered.length)grid.innerHTML='<div class="empty-state" style="grid-column:1/-1">Kein Eintrag gefunden.</div>';
+}
+function filterGlossary(val){renderGlossary(val)}
+
+// UTILS
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function calcGrade(pct){if(pct>=0.92)return'6.0';if(pct>=0.83)return'5.5';if(pct>=0.75)return'5.0';if(pct>=0.65)return'4.5';if(pct>=0.55)return'4.0';if(pct>=0.44)return'3.5';return'3.0'}
+function launchConfetti(){const colors=['#1d4e89','#5b21b6','#92400e','#2d6a4f','#b5153b'];for(let i=0;i<60;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.5}s;width:${6+Math.random()*6}px;height:${6+Math.random()*6}px`;document.body.appendChild(el);setTimeout(()=>el.remove(),4000)}}
+</script>
+</body>
+</html>
